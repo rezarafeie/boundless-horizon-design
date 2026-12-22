@@ -24,3 +24,6 @@ verify_jwt = false
 
 [functions.create-admin-user]
 verify_jwt = false
+
+[functions.shop]
+verify_jwt = false

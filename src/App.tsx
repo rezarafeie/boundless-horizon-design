@@ -8,8 +8,9 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { ConnectionStatus } from "@/components/ConnectionStatus";
 import Index from "./pages/Index";
-import Subscription from "./pages/Subscription";
-import Renewal from "./pages/Renewal";
+import Shop from "./pages/Shop";
+import ShopOrder from "./pages/ShopOrder";
+import ShopServices from "./pages/ShopServices";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminUsers from "./pages/AdminUsers";
@@ -46,8 +47,9 @@ const App = () => (
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Index />} />
-              <Route path="/subscription" element={<Subscription />} />
-              <Route path="/renewal" element={<Renewal />} />
+              <Route path="/subscription" element={<Shop />} />
+              <Route path="/renewal" element={<ShopServices />} />
+              <Route path="/shop/order/:token" element={<ShopOrder />} />
               {/* Mobile App Routes */}
               <Route path="/app" element={<MobileApp />} />
               <Route path="/app/subscriptions" element={<MobileSubscriptions />} />
