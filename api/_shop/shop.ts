@@ -30,6 +30,7 @@ export type ErrorCode =
   | 'contact_required'
   | 'telegram_required'
   | 'not_available'
+  | 'payment_unavailable'
   | 'not_renewable'
   | 'bot_start_required'
   | 'already_connected'
@@ -319,11 +320,17 @@ export class Shop {
     if (!this.orderLimit.allow(ip)) throw new ShopError('rate_limited', 429);
 
     const orderToken = randomToken();
-    const { authority, payUrl } = await this.zarinpal.request(
-      product.priceToman,
-      base.kind === 'new' ? `خرید ${product.name}` : `تمدید ${base.service_username}`,
-      `${this.config.siteUrl}/shop/order/${orderToken}`,
-    );
+    let payment;
+    try {
+      payment = await this.zarinpal.request(
+        product.priceToman,
+        base.kind === 'new' ? `خرید ${product.name}` : `تمدید ${base.service_username}`,
+        `${this.config.siteUrl}/shop/order/${orderToken}`,
+      );
+    } catch (error) {
+      console.error('payment not started:', (error as Error).message);
+      throw new ShopError('payment_unavailable', 503);
+    }
     await this.store.insertOrder({
       ...base,
       token_hash: await sha256(orderToken),
@@ -335,9 +342,9 @@ export class Shop {
       price_toman: product.priceToman,
       panel_code: location.code,
       panel_name: location.name,
-      authority,
+      authority: payment.authority,
     });
-    return { payUrl, orderToken };
+    return { payUrl: payment.payUrl, orderToken };
   }
 
   private async findOrder(orderToken: string): Promise<Order> {

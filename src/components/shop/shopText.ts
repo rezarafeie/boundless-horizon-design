@@ -8,6 +8,7 @@ const ERRORS: Record<string, [fa: string, en: string]> = {
   contact_required: ['شماره موبایل یا ایمیل معتبر وارد کنید.', 'Enter a valid mobile number or email.'],
   telegram_required: ['برای خرید، اول با تلگرام وارد شوید.', 'Log in with Telegram to buy.'],
   not_available: ['این پلن دیگر در دسترس نیست. صفحه را تازه کنید.', 'This plan is no longer available. Refresh the page.'],
+  payment_unavailable: ['پرداخت آنلاین سایت الان در دسترس نیست. تا آن موقع از ربات t.me/getbnbot خرید یا تمدید کنید.', 'Online payment is not available right now. Until then, buy or renew in the bot: t.me/getbnbot.'],
   not_renewable: ['این سرویس از سایت قابل تمدید نیست. به پشتیبانی پیام دهید.', 'This service can’t be renewed here. Please contact support.'],
   bot_start_required: ['اول ربات را باز کنید و استارت بزنید، بعد دوباره امتحان کنید.', 'First open the bot and press Start, then try again.'],
   already_connected: ['این سرویس قبلاً به یک حساب تلگرام دیگر وصل شده است.', 'This service is already connected to another Telegram account.'],

@@ -117,9 +117,10 @@ class FakeMirza {
 function setup(guestChatId: string | null = '9999', adminChatId: string | null = null) {
   const mirza = new FakeMirza();
   const files = new MemoryFiles();
-  const bank = { paid: false, requested: 0 };
+  const bank = { paid: false, requested: 0, down: false };
   const zarinpal = {
     request: (amount: number) => {
+      if (bank.down) return Promise.reject(new Error('refused'));
       bank.requested = amount;
       return Promise.resolve({ authority: crypto.randomUUID(), payUrl: 'https://bank' });
     },
@@ -159,6 +160,13 @@ test('creates nothing until the bank confirms the payment', async () => {
   assert.equal(bank.requested, 99000);
   assert.equal((await call({ action: 'order', orderToken })).status, 'pending');
   assert.equal(mirza.invoices.length, 0);
+});
+
+test('says so when the bank does not open a payment', async () => {
+  const { files, bank, buy } = setup();
+  bank.down = true;
+  await assert.rejects(buy(), fails('payment_unavailable'));
+  assert.equal(files.files.size, 0);
 });
 
 test('creates one service when the order page is opened several times at once', async () => {
