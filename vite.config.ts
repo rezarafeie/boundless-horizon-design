@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => ({
         background_color: '#fcfcfd',
         display: 'standalone',
         orientation: 'portrait-primary',
-        start_url: '/',
+        start_url: '/v3',
         scope: '/',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
@@ -36,11 +36,12 @@ export default defineConfig(({ mode }) => ({
           { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ],
         shortcuts: [
-          { name: 'سرویس‌های من', url: '/renewal', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
-          { name: 'خرید سرویس', url: '/', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] }
+          { name: 'سرویس‌های من', url: '/v3/renewal', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+          { name: 'خرید سرویس', url: '/v3', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] }
         ]
       },
       workbox: {
+        navigateFallbackDenylist: [/^\/v2(\/|$)/, /^\/api\//],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5 MB limit
       }

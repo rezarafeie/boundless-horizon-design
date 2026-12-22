@@ -29,7 +29,7 @@ const InstallApp = () => {
   return (
     <Page title={t('نصب روی گوشی', 'Add to your phone')} back="/settings">
       <div className="flex flex-col items-center gap-3 pt-4 text-center">
-        <img src="/icons/icon-192.png" alt="" className="h-20 w-20 rounded-[1.3rem]" />
+        <img src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" className="h-20 w-20 rounded-[1.3rem]" />
         <p className="max-w-[40ch] text-muted-foreground">
           {installed
             ? t('اپ نصب است. از صفحه‌ی گوشی بازش کنید.', 'The app is installed. Open it from your home screen.')

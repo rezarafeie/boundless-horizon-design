@@ -1,0 +1,181 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Fonts are served from the site itself: Google's font servers are slow or blocked in Iran. */
+@font-face {
+  font-family: 'Estedad';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../../src/assets/fonts/estedad-arabic-wght-normal.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'Estedad';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../../src/assets/fonts/estedad-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-200B, U+2010-206F, U+2122;
+}
+@layer base {
+  :root {
+    --brand: 184 88% 27%;
+    --warn: 24 85% 40%;
+
+    --background: 0 0% 100%;
+    --foreground: 0 0% 9%;
+    --sidebar: 0 0% 97.6%;
+    --card: 0 0% 97%;
+    --card-foreground: 0 0% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 9%;
+    --primary: 0 0% 9%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 94%;
+    --secondary-foreground: 0 0% 9%;
+    --muted: 0 0% 95.5%;
+    --muted-foreground: 0 0% 40%;
+    --accent: 0 0% 95.5%;
+    --accent-foreground: 0 0% 9%;
+    --destructive: 356 72% 43%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 91%;
+    --input: 0 0% 82%;
+    --ring: 184 88% 27%;
+    --radius: 1rem;
+
+    --tab-bar: 0px;
+    --ease-open: cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+
+  .dark {
+    --brand: 175 60% 55%;
+    --warn: 32 92% 64%;
+
+    --background: 0 0% 12.2%;
+    --foreground: 0 0% 95%;
+    --sidebar: 0 0% 9%;
+    --card: 0 0% 16%;
+    --card-foreground: 0 0% 95%;
+    --popover: 0 0% 17%;
+    --popover-foreground: 0 0% 95%;
+    --primary: 0 0% 95%;
+    --primary-foreground: 0 0% 9%;
+    --secondary: 0 0% 22%;
+    --secondary-foreground: 0 0% 95%;
+    --muted: 0 0% 19%;
+    --muted-foreground: 0 0% 68%;
+    --accent: 0 0% 22%;
+    --accent-foreground: 0 0% 95%;
+    --destructive: 2 88% 72%;
+    --destructive-foreground: 0 0% 9%;
+    --border: 0 0% 22%;
+    --input: 0 0% 32%;
+    --ring: 175 60% 55%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground;
+    line-height: 1.7;
+    overscroll-behavior-y: none;
+    touch-action: manipulation;
+  }
+
+  :root[lang='en'] body {
+    line-height: 1.55;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  @media (max-width: 1023px) {
+    :root {
+      --tab-bar: calc(4rem + env(safe-area-inset-bottom));
+    }
+
+    /* Controls answer like an app's: no text selection, no callout on long press. */
+    nav, header, button, [role='button'] {
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+  }
+}
+
+@layer components {
+  .big-number {
+    font-size: clamp(4rem, 22vw, 6.5rem);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-3xl bg-muted;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .page-enter {
+    animation: page-enter 0.25s ease-out both;
+  }
+
+  /* A page deeper in the app comes in from the side, like a phone's own screens. */
+  .page-push {
+    animation: page-push 0.32s var(--ease-open) both;
+  }
+
+  [dir='rtl'] .page-push {
+    --from: -28px;
+  }
+
+  .number-in {
+    animation: number-in 0.28s var(--ease-open) both;
+  }
+
+  .level {
+    animation: level 0.8s var(--ease-open) both;
+  }
+
+  @media (min-width: 1024px) {
+    .page-push {
+      animation-name: page-enter;
+    }
+  }
+}
+
+@keyframes page-enter {
+  from { opacity: 0; }
+}
+@keyframes page-push {
+  from { opacity: 0; transform: translateX(var(--from, 28px)); }
+}
+@keyframes number-in {
+  from { opacity: 0; transform: translateY(10px); }
+}
+@keyframes level {
+  from { width: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
