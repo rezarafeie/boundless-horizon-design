@@ -30,6 +30,8 @@ export function useShopText() {
     t,
     number,
     price: (toman: number) => t(`${number(toman)} تومان`, `${number(toman)} Toman`),
+    // The unit apart from the number, for places that set the number large.
+    gigabytes: t('گیگابایت', 'GB'),
     volume: (gb: number) => (gb ? t(`${number(gb, 1)} گیگابایت`, `${number(gb, 1)} GB`) : t('حجم نامحدود', 'Unlimited data')),
     days: (days: number) => (days ? t(`${number(days)} روز`, `${number(days)} days`) : t('زمان نامحدود', 'No time limit')),
     date: (iso: string) => new Date(iso).toLocaleDateString(locale, { dateStyle: 'medium' }),

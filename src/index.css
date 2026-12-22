@@ -1,113 +1,321 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. */
-
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-
-    --primary: 240 100% 60%;
-    --primary-foreground: 210 40% 98%;
-
-    --secondary: 270 100% 90%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-
-    --accent: 240 100% 95%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 240 100% 60%;
-
-    --radius: 0.75rem;
-
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
-
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 240 100% 70%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 270 100% 20%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 240 100% 25%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 240 100% 70%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
+/* Fonts are served from the site itself: Google's font servers are slow or blocked in Iran. */
+@font-face {
+  font-family: 'Estedad';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./assets/fonts/estedad-arabic-wght-normal.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'Estedad';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./assets/fonts/estedad-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-200B, U+2010-206F, U+2122;
+}
+@font-face {
+  font-family: 'Unbounded';
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('./assets/fonts/unbounded-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-200B, U+2010-206F;
 }
 
 @layer base {
+  :root {
+    /* Taken from the logo: aqua shapes on petrol. */
+    --aqua: 175 68% 58%;
+    --petrol: 197 84% 16%;
+    --brand: 184 88% 25%;
+    --warn: 24 85% 40%;
+
+    --background: 186 36% 95%;
+    --foreground: 198 75% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 198 75% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 198 75% 11%;
+    --primary: 197 82% 19%;
+    --primary-foreground: 180 60% 97%;
+    --secondary: 180 42% 87%;
+    --secondary-foreground: 198 75% 14%;
+    --muted: 186 30% 90%;
+    --muted-foreground: 197 24% 34%;
+    --accent: 180 42% 87%;
+    --accent-foreground: 198 75% 14%;
+    --destructive: 356 72% 43%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 187 25% 83%;
+    --input: 188 22% 72%;
+    --ring: 184 88% 29%;
+    --radius: 1.25rem;
+
+    --tab-bar: 0px;
+    --font-display: 'Estedad';
+    --ease-open: cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+
+  .dark {
+    --brand: 175 68% 58%;
+    --warn: 32 92% 64%;
+
+    --background: 198 80% 8%;
+    --foreground: 180 35% 95%;
+    --card: 198 64% 11%;
+    --card-foreground: 180 35% 95%;
+    --popover: 198 64% 11%;
+    --popover-foreground: 180 35% 95%;
+    --primary: 175 68% 58%;
+    --primary-foreground: 198 85% 9%;
+    --secondary: 197 50% 18%;
+    --secondary-foreground: 180 35% 95%;
+    --muted: 197 48% 15%;
+    --muted-foreground: 188 20% 70%;
+    --accent: 197 50% 18%;
+    --accent-foreground: 180 35% 95%;
+    --destructive: 2 88% 72%;
+    --destructive-foreground: 198 85% 9%;
+    --border: 197 42% 19%;
+    --input: 196 34% 32%;
+    --ring: 175 68% 58%;
+  }
+
+  :root[lang='en'] {
+    --font-display: 'Unbounded';
+  }
+
   * {
     @apply border-border;
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: 6rem;
+  }
+
   body {
-    @apply bg-background text-foreground font-vazir;
-    direction: rtl;
+    @apply bg-background font-sans text-foreground;
+    line-height: 1.75;
+    overscroll-behavior-y: none;
+    touch-action: manipulation;
+  }
+
+  :root[lang='en'] body {
+    line-height: 1.6;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: hsl(var(--aqua) / 0.4);
+  }
+
+  @media (max-width: 1023px) {
+    :root {
+      --tab-bar: calc(4.75rem + env(safe-area-inset-bottom));
+    }
+
+    /* Controls answer like an app's: no text selection, no callout on long press. */
+    nav, button, [role='button'] {
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
   }
 }
 
 @layer components {
-  .gradient-primary {
-    background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #6366f1 100%);
+  .title {
+    @apply font-display text-3xl font-extrabold sm:text-4xl lg:text-5xl;
+    line-height: 1.4 !important;
   }
-  
-  .gradient-secondary {
-    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+
+  :root[lang='en'] .title {
+    @apply text-2xl font-bold tracking-tight sm:text-3xl lg:text-[2.6rem];
+    line-height: 1.2 !important;
   }
-  
-  .glass-effect {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
   }
-  
-  .text-gradient {
-    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+
+  /* The border the network goes through. */
+  .border-line {
+    border-top: 2px dashed hsl(var(--border));
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-3xl bg-muted;
+  }
+
+  .page-enter {
+    animation: page-enter 0.38s var(--ease-open) both;
+  }
+
+  .hero {
+    --ring-size: min(88vw, 56svh, 38rem);
+    --gap: calc(var(--headline) * var(--headline-lines) * 1.25 + var(--lane) * 9);
+    --headline: min(12.6vw, 8.6rem, 17svh);
+    --headline-lines: 1;
+    --lane: clamp(7px, 1.1vw, 13px);
+  }
+
+  :root[lang='en'] .hero {
+    --headline: min(13vw, 6.2rem);
+    --headline-lines: 2;
+  }
+
+  @media (min-width: 1024px) {
+    .hero {
+      --ring-size: clamp(19rem, calc(100svh - var(--gap) - 10.5rem), 38rem);
+    }
+
+    :root[lang='en'] .hero {
+      --headline: min(7vw, 6.2rem);
+      --headline-lines: 1;
+    }
+  }
+
+  .hero-headline {
+    font-size: var(--headline);
+    line-height: 1.25;
+    animation: headline-in 1s 0.35s var(--ease-open) both;
+  }
+
+  .hero-half {
+    width: var(--ring-size);
+    height: calc(var(--ring-size) / 2);
+  }
+
+  .hero-half-top > div {
+    --shut: calc(var(--gap) / 2);
+    animation: ring-open 1.1s 0.15s var(--ease-open) backwards;
+  }
+
+  .hero-half-bottom > div {
+    --shut: calc(var(--gap) / -2);
+    animation: ring-open 1.1s 0.15s var(--ease-open) backwards;
+  }
+
+  .hero-below {
+    animation: page-enter 0.7s 0.7s var(--ease-open) both;
+  }
+
+  .stream {
+    position: absolute;
+    inset-inline-start: 0;
+    height: var(--lane);
+    border-radius: 999px;
+    animation: stream-ltr linear infinite;
+  }
+
+  [dir='rtl'] .stream {
+    animation-name: stream-rtl;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .hero-half-top {
+      --drift: -7rem;
+    }
+    .hero-half-bottom {
+      --drift: 3rem;
+    }
+    .hero-half {
+      animation: ring-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 70vh;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+
+  /* Unbounded is much wider than Estedad. */
+  :root[lang='en'] .gauge-number {
+    font-size: 1.5rem;
+  }
+
+  .gauge-arc {
+    transition: stroke-dashoffset 1.1s var(--ease-open);
+  }
+
+  .mark-turning {
+    transform-origin: center;
+    animation: spin 2.4s linear infinite;
+  }
+
+  .mark-top, .mark-bottom {
+    transition: transform 0.9s var(--ease-open);
+  }
+
+  .mark-open .mark-top {
+    animation: mark-top 0.9s var(--ease-open) backwards;
+  }
+
+  .mark-open .mark-bottom {
+    animation: mark-bottom 0.9s var(--ease-open) backwards;
+  }
+
+  .mark-open .mark-sign {
+    animation: headline-in 0.7s 0.3s var(--ease-open) backwards;
+  }
+}
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(14px); }
+}
+@keyframes ring-open {
+  from { transform: translateY(var(--shut)); }
+}
+@keyframes ring-drift {
+  to { transform: translateY(var(--drift)); }
+}
+@keyframes headline-in {
+  from { opacity: 0; transform: scale(0.86); }
+}
+@keyframes stream-ltr {
+  from { transform: translateX(-60vw); }
+  to { transform: translateX(110vw); }
+}
+@keyframes stream-rtl {
+  from { transform: translateX(60vw); }
+  to { transform: translateX(-110vw); }
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(36px); }
+}
+@keyframes mark-top {
+  from { transform: translateY(8px); }
+}
+@keyframes mark-bottom {
+  from { transform: translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .hero-half, .reveal, .stream {
+    animation: none !important;
+  }
+  .stream {
+    transform: translateX(var(--rest));
+  }
+  [dir='rtl'] .stream {
+    transform: translateX(calc(var(--rest) * -1));
   }
 }

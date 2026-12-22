@@ -2,7 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { savedOrders, shopApi } from '@/services/shopApi';
-import { ProductList } from './ProductList';
+import { ProductList, ProductListSkeleton } from './ProductList';
 import { useShopText } from './shopText';
 
 type Target = { orderToken: string } | { session: string; invoiceId: string };
@@ -28,7 +28,7 @@ export const RenewPanel = ({ target, locationCode, serviceName }: Props) => {
 
   return (
     <div className="space-y-4">
-      {catalog.isLoading && <p className="text-muted-foreground">{text.t('در حال دریافت پلن‌ها…', 'Loading plans…')}</p>}
+      {catalog.isLoading && <ProductListSkeleton />}
       {catalog.data && (
         <ProductList
           products={catalog.data.products.filter((product) => product.locations.includes(locationCode))}
@@ -37,7 +37,7 @@ export const RenewPanel = ({ target, locationCode, serviceName }: Props) => {
         />
       )}
       {failure && <p role="alert" className="text-sm text-destructive">{text.error(failure)}</p>}
-      <Button disabled={!productCode || renew.isPending} onClick={() => renew.mutate()}>
+      <Button size="lg" className="w-full" disabled={!productCode || renew.isPending} onClick={() => renew.mutate()}>
         {text.t('پرداخت و تمدید', 'Pay and renew')}
       </Button>
     </div>

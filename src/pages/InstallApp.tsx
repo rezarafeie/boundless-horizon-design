@@ -1,269 +1,88 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useLanguage } from '@/contexts/LanguageContext';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { LogoMark } from '@/components/brand/Logo';
+import { ShopLayout } from '@/components/shop/ShopLayout';
+import { useShopText } from '@/components/shop/shopText';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { 
-  Download, 
-  Share2, 
-  MoreVertical, 
-  Plus, 
-  ChevronRight,
-  Smartphone,
-  Apple,
-  Globe,
-  Check
-} from 'lucide-react';
+import { install, useInstallPrompt } from '@/lib/install-prompt';
 import { cn } from '@/lib/utils';
 
-interface BeforeInstallPromptEvent extends Event {
-  prompt(): Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
+type Phone = 'android' | 'ios';
+
+const STEPS: Record<Phone, [fa: string, en: string][]> = {
+  ios: [
+    ['سایت را در Safari باز کنید و دکمه‌ی Share را بزنید.', 'Open the site in Safari and tap the Share button.'],
+    ['گزینه‌ی Add to Home Screen را انتخاب کنید.', 'Choose Add to Home Screen.'],
+    ['بالای صفحه Add را بزنید.', 'Tap Add at the top.'],
+  ],
+  android: [
+    ['در Chrome منوی سه‌نقطه را باز کنید.', 'In Chrome, open the three-dot menu.'],
+    ['گزینه‌ی Install app یا Add to Home screen را بزنید.', 'Tap Install app or Add to Home screen.'],
+    ['نصب را تأیید کنید.', 'Confirm the installation.'],
+  ],
+};
 
 const InstallApp = () => {
-  const navigate = useNavigate();
-  const { language, setLanguage } = useLanguage();
-  const [platform, setPlatform] = useState<'ios' | 'android' | 'desktop'>('android');
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isInstalled, setIsInstalled] = useState(false);
-
-  useEffect(() => {
-    // Detect platform
-    const userAgent = navigator.userAgent.toLowerCase();
-    if (/iphone|ipad|ipod/.test(userAgent)) {
-      setPlatform('ios');
-    } else if (/android/.test(userAgent)) {
-      setPlatform('android');
-    } else {
-      setPlatform('desktop');
-    }
-
-    // Check if already installed
-    if (window.matchMedia('(display-mode: standalone)').matches) {
-      setIsInstalled(true);
-    }
-
-    // Listen for install prompt
-    const handler = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-    };
-
-    window.addEventListener('beforeinstallprompt', handler);
-    return () => window.removeEventListener('beforeinstallprompt', handler);
-  }, []);
-
-  const handleInstall = async () => {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === 'accepted') {
-        setIsInstalled(true);
-      }
-      setDeferredPrompt(null);
-    }
-  };
-
-  const iosSteps = [
-    {
-      icon: <Share2 className="w-5 h-5" />,
-      title: language === 'fa' ? 'روی دکمه Share بزنید' : 'Tap the Share button',
-      desc: language === 'fa' ? 'در نوار پایین Safari' : 'At the bottom of Safari'
-    },
-    {
-      icon: <Plus className="w-5 h-5" />,
-      title: language === 'fa' ? '"Add to Home Screen" را انتخاب کنید' : 'Select "Add to Home Screen"',
-      desc: language === 'fa' ? 'در منوی باز شده' : 'In the opened menu'
-    },
-    {
-      icon: <Check className="w-5 h-5" />,
-      title: language === 'fa' ? 'روی "Add" بزنید' : 'Tap "Add"',
-      desc: language === 'fa' ? 'اپ به صفحه اصلی اضافه می‌شود' : 'App will be added to home screen'
-    }
-  ];
-
-  const androidSteps = [
-    {
-      icon: <MoreVertical className="w-5 h-5" />,
-      title: language === 'fa' ? 'روی منو (⋮) بزنید' : 'Tap the menu (⋮)',
-      desc: language === 'fa' ? 'در گوشه بالا سمت راست' : 'In the top right corner'
-    },
-    {
-      icon: <Download className="w-5 h-5" />,
-      title: language === 'fa' ? '"Install app" را انتخاب کنید' : 'Select "Install app"',
-      desc: language === 'fa' ? 'یا "Add to Home screen"' : 'Or "Add to Home screen"'
-    },
-    {
-      icon: <Check className="w-5 h-5" />,
-      title: language === 'fa' ? 'نصب را تایید کنید' : 'Confirm installation',
-      desc: language === 'fa' ? 'اپ نصب می‌شود' : 'App will be installed'
-    }
-  ];
-
-  const steps = platform === 'ios' ? iosSteps : androidSteps;
+  const { t, number } = useShopText();
+  const prompt = useInstallPrompt();
+  const [phone, setPhone] = useState<Phone>(/iphone|ipad|ipod/i.test(navigator.userAgent) ? 'ios' : 'android');
+  const [installed, setInstalled] = useState(() => window.matchMedia('(display-mode: standalone)').matches);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-background/95">
-      {/* Header */}
-      <header 
-        className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-border/50"
-        style={{ paddingTop: 'var(--sat, 0px)' }}
-      >
-        <div className="flex items-center justify-between h-14 px-4 max-w-lg mx-auto">
-          <button onClick={() => navigate(-1)} className="text-sm text-muted-foreground">
-            {language === 'fa' ? 'بازگشت' : 'Back'}
-          </button>
-          <h1 className="font-bold">
-            {language === 'fa' ? 'نصب اپلیکیشن' : 'Install App'}
-          </h1>
-          <button
-            onClick={() => setLanguage(language === 'en' ? 'fa' : 'en')}
-            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-secondary/50 text-xs font-medium"
-          >
-            <Globe className="w-3.5 h-3.5" />
-            {language === 'fa' ? 'EN' : 'فا'}
-          </button>
+    <ShopLayout
+      back="/settings"
+      title={t('نصب اپ', 'Get the app')}
+      intro={t(
+        'سایت را به صفحه‌ی گوشی اضافه کنید تا مثل یک اپ، تمام‌صفحه باز شود. به اپ استور نیازی نیست.',
+        'Add the site to your home screen and it opens full screen, like any app. No app store needed.',
+      )}
+    >
+      <div className="flex items-center gap-5">
+        <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-[1.4rem] bg-petrol text-aqua"><LogoMark className="h-14 w-14" /></span>
+        <div>
+          <p className="text-xl font-bold">{t('شبکه بدون مرز', 'BNETS')}</p>
+          <p className="text-muted-foreground"><bdi>bnets.co</bdi></p>
         </div>
-      </header>
+      </div>
 
-      <main className="max-w-lg mx-auto px-4 py-8 space-y-8">
-        {/* App icon and info */}
-        <div className="text-center space-y-4">
-          <div className="w-24 h-24 mx-auto rounded-3xl overflow-hidden shadow-lg">
-            <img 
-              src="/lovable-uploads/28e6b45e-0a57-479d-8274-b76cf45c566a.png" 
-              alt="BNETS.CO"
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <div>
-            <h2 className="text-xl font-bold">BNETS.CO</h2>
-            <p className="text-sm text-muted-foreground">
-              {language === 'fa' ? 'شبکه بدون مرز' : 'Boundless Network'}
-            </p>
-          </div>
+      {installed ? (
+        <div className="space-y-4">
+          <p>{t('اپ نصب است. از صفحه‌ی گوشی بازش کنید.', 'The app is installed. Open it from your home screen.')}</p>
+          <Button size="lg" asChild><Link to="/">{t('رفتن به خانه', 'Go home')}</Link></Button>
         </div>
-
-        {/* Already installed */}
-        {isInstalled ? (
-          <Card className="border-primary/20 bg-primary/5">
-            <CardContent className="p-6 text-center space-y-4">
-              <div className="w-12 h-12 mx-auto rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                <Check className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="font-semibold">
-                  {language === 'fa' ? 'اپ نصب شده است!' : 'App is installed!'}
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  {language === 'fa' 
-                    ? 'می‌توانید اپ را از صفحه اصلی دستگاه خود باز کنید'
-                    : 'You can open the app from your home screen'
-                  }
-                </p>
-              </div>
-              <Button onClick={() => navigate('/')} className="w-full">
-                {language === 'fa' ? 'ورود به اپ' : 'Open App'}
-              </Button>
-            </CardContent>
-          </Card>
-        ) : (
-          <>
-            {/* Platform tabs */}
-            <div className="flex gap-2 p-1 bg-muted rounded-lg">
-              <button
-                onClick={() => setPlatform('android')}
-                className={cn(
-                  "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-sm font-medium transition-colors",
-                  platform === 'android' ? "bg-background shadow-sm" : "text-muted-foreground"
-                )}
-              >
-                <Smartphone className="w-4 h-4" />
-                Android
-              </button>
-              <button
-                onClick={() => setPlatform('ios')}
-                className={cn(
-                  "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-sm font-medium transition-colors",
-                  platform === 'ios' ? "bg-background shadow-sm" : "text-muted-foreground"
-                )}
-              >
-                <Apple className="w-4 h-4" />
-                iOS
-              </button>
+      ) : (
+        <>
+          {prompt && (
+            <Button size="lg" className="w-full sm:w-auto" onClick={async () => setInstalled(await install(prompt))}>
+              {t('نصب اپ', 'Install the app')}
+            </Button>
+          )}
+          <div className="space-y-6 rounded-3xl bg-card p-5 sm:p-7">
+            <div className="grid grid-cols-2 rounded-full bg-muted p-1">
+              {(['android', 'ios'] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={phone === option}
+                  onClick={() => setPhone(option)}
+                  className={cn('h-11 rounded-full font-semibold transition-colors', phone === option ? 'bg-primary text-primary-foreground' : 'text-muted-foreground')}
+                >
+                  {option === 'ios' ? t('آیفون', 'iPhone') : t('اندروید', 'Android')}
+                </button>
+              ))}
             </div>
-
-            {/* Install button (Android with prompt) */}
-            {platform === 'android' && deferredPrompt && (
-              <Button onClick={handleInstall} size="lg" className="w-full gap-2">
-                <Download className="w-5 h-5" />
-                {language === 'fa' ? 'نصب اپلیکیشن' : 'Install App'}
-              </Button>
-            )}
-
-            {/* Installation steps */}
-            <Card>
-              <CardContent className="p-4 space-y-1">
-                <h3 className="font-semibold mb-4">
-                  {language === 'fa' ? 'مراحل نصب:' : 'Installation Steps:'}
-                </h3>
-                {steps.map((step, index) => (
-                  <div 
-                    key={index}
-                    className="flex items-start gap-4 py-3 border-b border-border/50 last:border-0"
-                  >
-                    <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                      {step.icon}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium">{step.title}</p>
-                      <p className="text-sm text-muted-foreground">{step.desc}</p>
-                    </div>
-                    <div className="text-muted-foreground">
-                      <ChevronRight className="w-5 h-5" />
-                    </div>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-
-            {/* Benefits */}
-            <div className="space-y-3">
-              <h3 className="font-semibold">
-                {language === 'fa' ? 'مزایای نصب اپ:' : 'Benefits:'}
-              </h3>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-primary" />
-                  {language === 'fa' ? 'دسترسی سریع از صفحه اصلی' : 'Quick access from home screen'}
+            <ol className="space-y-5">
+              {STEPS[phone].map((step, index) => (
+                <li key={step[1]} className="flex items-baseline gap-4">
+                  <span className="font-display text-2xl font-bold text-brand">{number(index + 1)}</span>
+                  <span>{t(...step)}</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-primary" />
-                  {language === 'fa' ? 'کار کردن در حالت آفلاین' : 'Works offline'}
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-primary" />
-                  {language === 'fa' ? 'تجربه کاربری مثل اپ واقعی' : 'Native app experience'}
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-primary" />
-                  {language === 'fa' ? 'بدون نیاز به اپ استور' : 'No app store needed'}
-                </li>
-              </ul>
-            </div>
-          </>
-        )}
-
-        {/* Skip to web version */}
-        <div className="text-center">
-          <Button variant="ghost" onClick={() => navigate('/')}>
-            {language === 'fa' ? 'ادامه در مرورگر' : 'Continue in browser'}
-            <ChevronRight className="w-4 h-4 ml-1" />
-          </Button>
-        </div>
-      </main>
-    </div>
+              ))}
+            </ol>
+          </div>
+        </>
+      )}
+    </ShopLayout>
   );
 };
 

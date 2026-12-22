@@ -16,79 +16,33 @@ export default defineConfig(({ mode }) => ({
     componentTagger(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'lovable-uploads/*.png'],
+      includeAssets: ['favicon.ico', 'icons/*.png'],
       manifest: {
-        name: 'BNETS.CO - Boundless Network',
-        short_name: 'BNETS.CO',
-        description: 'Premium VPN Services - Boundless Network',
-        theme_color: '#1e293b',
-        background_color: '#0f172a',
+        id: '/',
+        name: 'شبکه بدون مرز',
+        short_name: 'بدون مرز',
+        description: 'خرید و مدیریت سرویس شبکه بدون مرز',
+        lang: 'fa',
+        dir: 'rtl',
+        theme_color: '#07384b',
+        background_color: '#07384b',
         display: 'standalone',
         orientation: 'portrait-primary',
         start_url: '/',
         scope: '/',
         icons: [
-          {
-            src: '/lovable-uploads/28e6b45e-0a57-479d-8274-b76cf45c566a.png',
-            sizes: '192x192',
-            type: 'image/png',
-            purpose: 'maskable any'
-          },
-          {
-            src: '/lovable-uploads/28e6b45e-0a57-479d-8274-b76cf45c566a.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'maskable any'
-          }
+          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ],
         shortcuts: [
-          {
-            name: 'My Subscriptions',
-            short_name: 'VPN',
-            url: '/renewal',
-            icons: [{ src: '/lovable-uploads/28e6b45e-0a57-479d-8274-b76cf45c566a.png', sizes: '96x96' }]
-          },
-          {
-            name: 'Buy VPN',
-            short_name: 'Buy',
-            url: '/subscription',
-            icons: [{ src: '/lovable-uploads/28e6b45e-0a57-479d-8274-b76cf45c566a.png', sizes: '96x96' }]
-          }
+          { name: 'سرویس‌های من', url: '/renewal', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+          { name: 'خرید سرویس', url: '/subscription', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] }
         ]
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5 MB limit
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'google-fonts-cache',
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 60 * 60 * 24 * 365 // 1 year
-              },
-              cacheableResponse: {
-                statuses: [0, 200]
-              }
-            }
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'gstatic-fonts-cache',
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 60 * 60 * 24 * 365 // 1 year
-              },
-              cacheableResponse: {
-                statuses: [0, 200]
-              }
-            }
-          }
-        ]
       }
     })
   ].filter(Boolean),

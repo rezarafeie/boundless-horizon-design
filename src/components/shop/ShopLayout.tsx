@@ -1,17 +1,23 @@
 import type { ReactNode } from 'react';
-import FooterSection from '@/components/FooterSection';
-import Navigation from '@/components/Navigation';
+import { MobileBar } from '@/components/app/MobileBar';
+import { cn } from '@/lib/utils';
 
-export const SUPPORT_URL = 'https://t.me/bnets_support';
+interface Props {
+  title: string;
+  intro?: string;
+  /** Where the phone's back arrow leads. Without it the page is a tab of its own. */
+  back?: string;
+  wide?: boolean;
+  children: ReactNode;
+}
 
-export const ShopLayout = ({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) => (
-  <div className="min-h-screen bg-background">
-    <Navigation />
-    <main className="mx-auto max-w-3xl px-4 pb-20 pt-28">
-      <h1 className="text-3xl font-bold">{title}</h1>
-      {intro && <p className="mt-2 text-muted-foreground">{intro}</p>}
-      <div className="mt-8 space-y-8">{children}</div>
-    </main>
-    <FooterSection />
-  </div>
+export const ShopLayout = ({ title, intro, back, wide, children }: Props) => (
+  <>
+    <MobileBar title={title} back={back} />
+    <div className={cn('wrap pb-10 lg:pt-36', !wide && 'max-w-3xl')}>
+      <h1 className="title">{title}</h1>
+      {intro && <p className="mt-2 max-w-[56ch] text-muted-foreground sm:text-lg">{intro}</p>}
+      <div className="mt-7 space-y-8 lg:mt-10">{children}</div>
+    </div>
+  </>
 );

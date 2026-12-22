@@ -1,26 +1,32 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ProductList } from '@/components/shop/ProductList';
+import { useSearchParams } from 'react-router-dom';
+import { Checkout } from '@/components/shop/Checkout';
+import { ProductList, ProductListSkeleton } from '@/components/shop/ProductList';
 import { ShopLayout } from '@/components/shop/ShopLayout';
 import { useShopText } from '@/components/shop/shopText';
-import { TelegramLogin } from '@/components/shop/TelegramLogin';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
+import { useIsDesktop } from '@/hooks/use-desktop';
 import { savedOrders, shopApi, ShopApiError, shopSession } from '@/services/shopApi';
 
 const Shop = () => {
   const text = useShopText();
   const { t } = text;
+  const isDesktop = useIsDesktop();
+  // The home page's plan picker links here with a plan.
+  const [params] = useSearchParams();
   const [session, setSession] = useState(shopSession.get);
   const [chosenLocation, setLocation] = useState<string | null>(null);
-  const [productCode, setProductCode] = useState<string | null>(null);
+  const [productCode, setProductCode] = useState<string | null>(() => params.get('plan'));
+  const [sheetOpen, setSheetOpen] = useState(productCode !== null);
   const [useTelegram, setUseTelegram] = useState(false);
   const [contact, setContact] = useState('');
 
   const catalog = useQuery({ queryKey: ['shop', 'catalog'], queryFn: shopApi.catalog });
   const locations = catalog.data?.locations ?? [];
-  const locationCode = chosenLocation ?? locations[0]?.code ?? null;
+  const linkedPlan = catalog.data?.products.find((item) => item.code === params.get('plan'));
+  const locationCode = chosenLocation ?? linkedPlan?.locations[0] ?? locations[0]?.code ?? null;
   const products = catalog.data?.products.filter((product) => product.locations.includes(locationCode)) ?? [];
   const product = products.find((item) => item.code === productCode) ?? null;
 
@@ -40,100 +46,94 @@ const Shop = () => {
     },
   });
 
-  const askLogin = !session && (useTelegram || !catalog.data?.guestAllowed);
+  const checkout = product && (
+    <Checkout
+      product={product}
+      loggedIn={session !== null}
+      guestAllowed={catalog.data!.guestAllowed}
+      useTelegram={useTelegram}
+      contact={contact}
+      paying={buy.isPending || buy.isSuccess}
+      error={buy.error}
+      onContact={setContact}
+      onUseTelegram={setUseTelegram}
+      onLogin={setSession}
+      onLogout={() => {
+        shopSession.clear();
+        setSession(null);
+      }}
+      onPay={() => buy.mutate()}
+    />
+  );
 
   return (
     <ShopLayout
+      wide
       title={t('خرید سرویس', 'Buy a plan')}
-      intro={t('پلن را انتخاب کنید و آنلاین بپردازید. لینک اتصال همان لحظه تحویل داده می‌شود.', 'Pick a plan and pay online. You get your connection link right away.')}
+      intro={t('حجم را انتخاب کنید و آنلاین بپردازید. لینک اتصال همان لحظه تحویل داده می‌شود.', 'Pick your data and pay online. You get your connection link right away.')}
     >
-      {catalog.isLoading && <p className="text-muted-foreground">{t('در حال دریافت پلن‌ها…', 'Loading plans…')}</p>}
-      {catalog.error && (
-        <div className="space-y-3">
-          <p role="alert" className="text-destructive">{text.error(catalog.error)}</p>
-          <Button variant="outline" onClick={() => catalog.refetch()}>{t('تلاش دوباره', 'Try again')}</Button>
+      <div className="grid items-start gap-8 lg:grid-cols-[1.5fr_1fr] lg:gap-12">
+        <div className="space-y-6">
+          {catalog.isLoading && <ProductListSkeleton />}
+          {catalog.error && (
+            <div className="space-y-4 rounded-3xl bg-card p-6">
+              <p role="alert" className="font-semibold text-destructive">{text.error(catalog.error)}</p>
+              <Button variant="outline" onClick={() => catalog.refetch()}>{t('تلاش دوباره', 'Try again')}</Button>
+            </div>
+          )}
+          {catalog.data && locations.length === 0 && (
+            <p>{t('الان پلنی برای فروش نیست. به پشتیبانی پیام دهید.', 'No plans are on sale right now. Please contact support.')}</p>
+          )}
+
+          {locations.length > 1 && (
+            <section className="space-y-3">
+              <h2 className="text-lg font-bold">{t('لوکیشن', 'Location')}</h2>
+              <div className="flex flex-wrap gap-2">
+                {locations.map((location) => (
+                  <Button
+                    key={location.code}
+                    variant={location.code === locationCode ? 'default' : 'outline'}
+                    aria-pressed={location.code === locationCode}
+                    onClick={() => setLocation(location.code)}
+                  >
+                    {location.name}
+                  </Button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {products.length > 0 && (
+            <ProductList
+              products={products}
+              selected={productCode}
+              onSelect={(code) => {
+                setProductCode(code);
+                setSheetOpen(true);
+              }}
+            />
+          )}
         </div>
-      )}
-      {catalog.data && locations.length === 0 && (
-        <p>{t('الان پلنی برای فروش نیست. به پشتیبانی پیام دهید.', 'No plans are on sale right now. Please contact support.')}</p>
-      )}
 
-      {locations.length > 1 && (
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold">{t('لوکیشن', 'Location')}</h2>
-          <div className="flex flex-wrap gap-2">
-            {locations.map((location) => (
-              <Button
-                key={location.code}
-                variant={location.code === locationCode ? 'default' : 'outline'}
-                aria-pressed={location.code === locationCode}
-                onClick={() => setLocation(location.code)}
-              >
-                {location.name}
-              </Button>
-            ))}
-          </div>
-        </section>
-      )}
+        {isDesktop && products.length > 0 && (
+          <aside className="sticky top-28 rounded-3xl bg-card p-7">
+            <h2 className="mb-5 text-xl font-bold">{t('سفارش شما', 'Your order')}</h2>
+            {checkout ?? <p className="text-muted-foreground">{t('یکی از حجم‌ها را انتخاب کنید.', 'Choose one of the plans.')}</p>}
+          </aside>
+        )}
+      </div>
 
-      {products.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold">{t('پلن', 'Plan')}</h2>
-          <ProductList products={products} selected={productCode} onSelect={setProductCode} />
-        </section>
-      )}
-
-      {product && (
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold">{t('مشخصات شما', 'Your details')}</h2>
-          {session && (
-            <p className="text-sm text-muted-foreground">
-              {t('با تلگرام وارد شده‌اید. سرویس در ربات هم دیده می‌شود. ', 'You are logged in with Telegram. The service will also show in the bot. ')}
-              <button
-                type="button"
-                className="text-primary underline"
-                onClick={() => {
-                  shopSession.clear();
-                  setSession(null);
-                }}
-              >
-                {t('خروج', 'Log out')}
-              </button>
-            </p>
-          )}
-          {askLogin && <TelegramLogin onLogin={setSession} />}
-          {!session && !askLogin && (
-            <div className="space-y-2">
-              <Label htmlFor="shop-contact">{t('شماره موبایل یا ایمیل', 'Mobile number or email')}</Label>
-              <Input id="shop-contact" dir="ltr" value={contact} onChange={(event) => setContact(event.target.value)} />
-              <p className="text-sm text-muted-foreground">
-                {t(
-                  'اگر لینک سرویس را گم کنید، پشتیبانی با همین مشخصات پیدایش می‌کند.',
-                  'If you lose your service link, support finds it with this.',
-                )}
-              </p>
+      {!isDesktop && (
+        <Drawer open={sheetOpen && product !== null} onOpenChange={setSheetOpen}>
+          <DrawerContent aria-describedby={undefined}>
+            <div className="overflow-y-auto px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-4">
+              <div className="mx-auto max-w-lg space-y-5">
+                <DrawerTitle className="text-xl font-bold">{t('سفارش شما', 'Your order')}</DrawerTitle>
+                {checkout}
+              </div>
             </div>
-          )}
-          {!session && catalog.data?.guestAllowed && (
-            <button type="button" className="text-sm text-primary underline" onClick={() => setUseTelegram(!useTelegram)}>
-              {useTelegram
-                ? t('خرید بدون تلگرام', 'Buy without Telegram')
-                : t('مشتری ربات هستید؟ با تلگرام وارد شوید', 'Already use the bot? Log in with Telegram')}
-            </button>
-          )}
-          {!askLogin && (
-            <div className="space-y-3">
-              {buy.error && <p role="alert" className="text-sm text-destructive">{text.error(buy.error)}</p>}
-              <Button
-                size="lg"
-                disabled={buy.isPending || (!session && !contact.trim())}
-                onClick={() => buy.mutate()}
-              >
-                {t(`پرداخت ${text.price(product.priceToman)}`, `Pay ${text.price(product.priceToman)}`)}
-              </Button>
-            </div>
-          )}
-        </section>
+          </DrawerContent>
+        </Drawer>
       )}
     </ShopLayout>
   );

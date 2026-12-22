@@ -1,13 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
+import { ChevronDown, ChevronLeft } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RenewPanel } from '@/components/shop/RenewPanel';
 import { ServiceDetails } from '@/components/shop/ServiceDetails';
-import { ShopLayout, SUPPORT_URL } from '@/components/shop/ShopLayout';
+import { ShopLayout } from '@/components/shop/ShopLayout';
 import { useShopText } from '@/components/shop/shopText';
 import { TelegramLogin } from '@/components/shop/TelegramLogin';
 import { Button } from '@/components/ui/button';
+import { SUPPORT_URL } from '@/lib/links';
 import { savedOrders, shopApi, ShopApiError, shopSession, type ShopServiceSummary } from '@/services/shopApi';
+import { cn } from '@/lib/utils';
 
 const ServiceCard = ({ session, service }: { session: string; service: ShopServiceSummary }) => {
   const { t, error } = useShopText();
@@ -19,39 +22,46 @@ const ServiceCard = ({ session, service }: { session: string; service: ShopServi
   });
 
   return (
-    <li className="space-y-5 rounded-lg border bg-card p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="font-semibold"><bdi>{service.username}</bdi></p>
-          <p className="text-sm text-muted-foreground">
+    <li className="rounded-3xl bg-card">
+      <button
+        type="button"
+        className="flex w-full items-center gap-4 rounded-3xl p-5 text-start sm:px-7"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-lg font-bold"><bdi>{service.username}</bdi></span>
+          <span className="block text-sm text-muted-foreground">
             {service.productName} · {service.location}
-            {service.ended && ` · ${t('تمام شده', 'Ended')}`}
-          </p>
-        </div>
-        <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? t('بستن', 'Close') : t('جزئیات و تمدید', 'Details and renewal')}
-        </Button>
-      </div>
-      {open && detail.isLoading && <p className="text-sm text-muted-foreground">{t('در حال دریافت…', 'Loading…')}</p>}
-      {open && detail.error && <p role="alert" className="text-sm text-destructive">{error(detail.error)}</p>}
-      {open && detail.data && (
-        <>
-          <ServiceDetails service={detail.data} />
-          {detail.data.renewalLocationCode ? (
-            <div className="space-y-3">
-              <h3 className="font-semibold">{t('تمدید', 'Renew')}</h3>
-              <RenewPanel
-                target={{ session, invoiceId: service.invoiceId }}
-                locationCode={detail.data.renewalLocationCode}
-                serviceName={service.username}
-              />
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              {t('این سرویس از سایت قابل تمدید نیست. به پشتیبانی پیام دهید.', 'This service can’t be renewed here. Please contact support.')}
-            </p>
+          </span>
+          {service.ended && <span className="block text-sm font-semibold text-warn">{t('تمام شده', 'Ended')}</span>}
+        </span>
+        <ChevronDown className={cn('h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-300', open && 'rotate-180')} aria-hidden />
+      </button>
+      {open && (
+        <div className="space-y-7 px-5 pb-6 sm:px-7">
+          {detail.isLoading && <div role="status" aria-label={t('در حال دریافت…', 'Loading…')} className="skeleton h-40" />}
+          {detail.error && <p role="alert" className="font-semibold text-destructive">{error(detail.error)}</p>}
+          {detail.data && (
+            <>
+              <ServiceDetails service={detail.data} />
+              {detail.data.renewalLocationCode ? (
+                <div className="space-y-3">
+                  <h3 className="font-semibold">{t('تمدید', 'Renew')}</h3>
+                  <RenewPanel
+                    target={{ session, invoiceId: service.invoiceId }}
+                    locationCode={detail.data.renewalLocationCode}
+                    serviceName={service.username}
+                  />
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  {t('این سرویس از سایت قابل تمدید نیست. به پشتیبانی پیام دهید.', 'This service can’t be renewed here. Please contact support.')}
+                </p>
+              )}
+            </>
           )}
-        </>
+        </div>
       )}
     </li>
   );
@@ -72,18 +82,21 @@ const ShopServices = () => {
 
   return (
     <ShopLayout
-      title={t('سرویس‌های من و تمدید', 'My services and renewal')}
+      title={t('سرویس‌های من', 'My services')}
       intro={t('مصرف سرویس را ببینید، لینک اتصال را بردارید یا تمدید کنید.', 'See your usage, get your connection link, or renew.')}
     >
       {orders.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold">{t('سفارش‌های این مرورگر', 'Orders from this browser')}</h2>
-          <ul className="divide-y rounded-lg border bg-card">
+          <h2 className="text-xl font-bold">{t('سفارش‌های این مرورگر', 'Orders from this browser')}</h2>
+          <ul className="divide-y overflow-hidden rounded-3xl bg-card">
             {orders.map((order) => (
               <li key={order.token}>
-                <Link to={`/shop/order/${order.token}`} className="flex justify-between gap-3 p-4 hover:bg-muted/50">
-                  <span>{order.label}</span>
-                  <span className="text-sm text-muted-foreground">{date(order.createdAt)}</span>
+                <Link to={`/shop/order/${order.token}`} className="flex items-center gap-3 p-4 transition-colors hover:bg-secondary/60 active:bg-secondary sm:px-6">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold"><bdi>{order.label}</bdi></span>
+                    <span className="block text-sm text-muted-foreground">{date(order.createdAt)}</span>
+                  </span>
+                  <ChevronLeft className="h-5 w-5 shrink-0 text-muted-foreground ltr:rotate-180" aria-hidden />
                 </Link>
               </li>
             ))}
@@ -93,13 +106,13 @@ const ShopServices = () => {
 
       {loggedOut && catalog.data?.guestAllowed && (
         <section className="space-y-2">
-          <h2 className="text-lg font-semibold">{t('بدون تلگرام خرید کرده‌اید؟', 'Bought without Telegram?')}</h2>
+          <h2 className="text-xl font-bold">{t('بدون تلگرام خرید کرده‌اید؟', 'Bought without Telegram?')}</h2>
           <p className="text-muted-foreground">
             {t(
               'لینک صفحه‌ی سفارش را باز کنید و همان‌جا تمدید کنید. اگر لینک را ندارید، شماره موبایل یا ایمیل خریدتان را به ',
               'Open the link to your order page and renew there. If you lost it, send the mobile number or email you used to ',
             )}
-            <a href={SUPPORT_URL} target="_blank" rel="noreferrer" className="text-primary underline">
+            <a href={SUPPORT_URL} target="_blank" rel="noreferrer" className="font-semibold text-brand underline underline-offset-4">
               {t('پشتیبانی', 'support')}
             </a>
             {t(' بدهید.', '.')}
@@ -109,7 +122,7 @@ const ShopServices = () => {
 
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{t('سرویس‌های خریداری‌شده با تلگرام', 'Services on your Telegram account')}</h2>
+          <h2 className="text-xl font-bold">{t('سرویس‌های خریداری‌شده با تلگرام', 'Services on your Telegram account')}</h2>
           {!loggedOut && (
             <Button
               variant="ghost"
@@ -123,13 +136,15 @@ const ShopServices = () => {
             </Button>
           )}
         </div>
-        {loggedOut && <TelegramLogin onLogin={setSession} />}
-        {!loggedOut && services.isLoading && <p className="text-muted-foreground">{t('در حال دریافت…', 'Loading…')}</p>}
+        {loggedOut && (
+          <div className="rounded-3xl bg-card p-5 sm:p-7"><TelegramLogin onLogin={setSession} /></div>
+        )}
+        {!loggedOut && services.isLoading && <div role="status" aria-label={t('در حال دریافت…', 'Loading…')} className="skeleton h-24" />}
         {!loggedOut && services.error && <p role="alert" className="text-destructive">{error(services.error)}</p>}
         {!loggedOut && services.data?.services.length === 0 && (
           <p>
             {t('سرویس فعالی ندارید. ', 'You have no services. ')}
-            <Link to="/subscription" className="text-primary underline">{t('خرید سرویس', 'Buy a plan')}</Link>
+            <Link to="/subscription" className="font-semibold text-brand underline underline-offset-4">{t('خرید سرویس', 'Buy a plan')}</Link>
           </p>
         )}
         {!loggedOut && services.data && (

@@ -27,10 +27,10 @@ export const ConnectTelegram = ({ orderToken, connectUrl, onConnected }: Props) 
   const showCode = useCode || !connectUrl;
 
   return (
-    <section className="space-y-4 rounded-lg border border-primary/40 bg-primary/5 p-5">
+    <section className="space-y-5 rounded-3xl bg-petrol p-6 text-white">
       <div className="space-y-1">
-        <h2 className="text-lg font-semibold">{t('سرویس را به تلگرام وصل کنید', 'Connect the service to Telegram')}</h2>
-        <p className="text-sm text-muted-foreground">
+        <h2 className="text-xl font-bold">{t('سرویس را به تلگرام وصل کنید', 'Connect the service to Telegram')}</h2>
+        <p className="text-white/80">
           {t(
             'هشدار پایان حجم و زمان را در تلگرام بگیرید و سرویس را از ربات مدیریت کنید.',
             'Get alerts in Telegram before your data or time runs out, and manage the service in the bot.',
@@ -38,31 +38,33 @@ export const ConnectTelegram = ({ orderToken, connectUrl, onConnected }: Props) 
         </p>
       </div>
       {connectUrl && (
-        <Button size="lg" asChild>
+        <Button size="lg" variant="aqua" className="w-full sm:w-auto" asChild>
           <a href={connectUrl} target="_blank" rel="noreferrer">
-            <Send className="me-2 h-4 w-4" />
+            <Send aria-hidden />
             {t('اتصال به تلگرام', 'Connect Telegram')}
           </a>
         </Button>
       )}
       {!showCode && (
-        <button type="button" className="block text-sm text-primary underline" onClick={() => setUseCode(true)}>
+        <button type="button" className="block min-h-11 text-sm font-semibold text-aqua" onClick={() => setUseCode(true)}>
           {t('تلگرام روی دستگاه دیگری است؟ با کد وصل کنید', 'Telegram is on another device? Connect with a code')}
         </button>
       )}
       {showCode && (session ? (
-        <Button variant={connectUrl ? 'outline' : 'default'} disabled={connect.isPending} onClick={() => connect.mutate(session)}>
+        <Button variant={connectUrl ? 'outline' : 'aqua'} className="h-auto min-h-11 whitespace-normal" disabled={connect.isPending} onClick={() => connect.mutate(session)}>
           {t('اتصال به حساب تلگرامی که با آن وارد شده‌اید', 'Connect the Telegram account you are logged in with')}
         </Button>
       ) : (
-        <TelegramLogin
-          onLogin={(login) => {
-            setSession(login);
-            connect.mutate(login);
-          }}
-        />
+        <div className="rounded-2xl bg-card p-5 text-card-foreground">
+          <TelegramLogin
+            onLogin={(login) => {
+              setSession(login);
+              connect.mutate(login);
+            }}
+          />
+        </div>
       ))}
-      {connect.error && <p role="alert" className="text-sm text-destructive">{error(connect.error)}</p>}
+      {connect.error && <p role="alert" className="rounded-2xl bg-card p-3 text-sm text-destructive">{error(connect.error)}</p>}
     </section>
   );
 };

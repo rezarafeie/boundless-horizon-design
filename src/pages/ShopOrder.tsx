@@ -1,12 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
+import { Check, LifeBuoy } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { BorderMark } from '@/components/brand/BorderRing';
 import { ConnectTelegram } from '@/components/shop/ConnectTelegram';
 import { RenewPanel } from '@/components/shop/RenewPanel';
 import { CopyField, ServiceDetails } from '@/components/shop/ServiceDetails';
-import { ShopLayout, SUPPORT_URL } from '@/components/shop/ShopLayout';
+import { ShopLayout } from '@/components/shop/ShopLayout';
 import { useShopText } from '@/components/shop/shopText';
 import { Button } from '@/components/ui/button';
+import { BOT_URL, SUPPORT_URL } from '@/lib/links';
 import { shopApi, ShopApiError, type ShopOrder as Order } from '@/services/shopApi';
 
 const IN_PROGRESS: Order['status'][] = ['paid', 'fulfilling'];
@@ -53,8 +56,13 @@ const ShopOrder = () => {
     }[order.status];
 
   return (
-    <ShopLayout title={title}>
-      {isLoading && <p className="text-muted-foreground">{t('در حال بررسی پرداخت…', 'Checking your payment…')}</p>}
+    <ShopLayout title={title} back="/renewal">
+      {isLoading && (
+        <div role="status" className="space-y-5">
+          <BorderMark state="working" />
+          <p className="text-muted-foreground">{t('در حال بررسی پرداخت…', 'Checking your payment…')}</p>
+        </div>
+      )}
       {error && !order && (
         <div className="space-y-3">
           <p role="alert" className="text-destructive">{text.error(error)}</p>
@@ -65,39 +73,47 @@ const ShopOrder = () => {
       {order && (
         <>
           {order.status === 'pending' && (
-            <div className="space-y-4">
-              <p>{t(
+            <div className="space-y-5">
+              <BorderMark state="closed" />
+              <p className="max-w-[60ch]">{t(
                 'بانک هنوز این پرداخت را تأیید نکرده است. اگر پول از حسابتان کم شده، چند دقیقه بعد دوباره بررسی کنید.',
                 'The bank has not confirmed this payment. If you were charged, check again in a few minutes.',
               )}</p>
               <div className="flex gap-2">
-                <Button onClick={() => refetch()} disabled={isFetching}>{t('بررسی دوباره', 'Check again')}</Button>
-                <Button variant="outline" asChild>
+                <Button size="lg" onClick={() => refetch()} disabled={isFetching}>{t('بررسی دوباره', 'Check again')}</Button>
+                <Button size="lg" variant="outline" asChild>
                   <Link to={order.kind === 'new' ? '/subscription' : '/renewal'}>{t('شروع دوباره', 'Start over')}</Link>
                 </Button>
               </div>
             </div>
           )}
           {IN_PROGRESS.includes(order.status) && (
-            <p>{t('پرداخت شما رسید. این صفحه خودش به‌روز می‌شود.', 'We have your payment. This page updates by itself.')}</p>
+            <div role="status" className="space-y-5">
+              <BorderMark state="working" />
+              <p>{t('پرداخت شما رسید. این صفحه خودش به‌روز می‌شود.', 'We have your payment. This page updates by itself.')}</p>
+            </div>
           )}
           {order.status === 'needs_review' && (
-            <div className="space-y-4">
-              <p>{t(
+            <div className="space-y-5">
+              <BorderMark state="attention"><LifeBuoy className="text-warn" /></BorderMark>
+              <p className="max-w-[60ch]">{t(
                 'پول شما رسیده، ولی سرویس خودکار آماده نشد. با شماره‌ی سفارش به پشتیبانی پیام دهید تا کامل شود.',
                 'We have your payment, but the service was not set up automatically. Send support your order number and they will finish it.',
               )}</p>
-              <Button asChild>
+              <Button size="lg" asChild>
                 <a href={SUPPORT_URL} target="_blank" rel="noreferrer">{t('پیام به پشتیبانی', 'Message support')}</a>
               </Button>
             </div>
           )}
           {order.status === 'done' && (
-            <section className="space-y-5 rounded-lg border bg-card p-5">
+            <section className="rounded-3xl bg-card p-5 sm:p-8">
               {order.service ? <ServiceDetails service={order.service} /> : (
-                <p className="text-sm text-muted-foreground">
-                  {t('جزئیات سرویس الان در دسترس نیست. کمی بعد صفحه را تازه کنید.', 'Service details are not available right now. Refresh in a little while.')}
-                </p>
+                <div className="space-y-5">
+                  <BorderMark state="open"><Check className="text-brand" strokeWidth={3} /></BorderMark>
+                  <p className="text-muted-foreground">
+                    {t('جزئیات سرویس الان در دسترس نیست. کمی بعد صفحه را تازه کنید.', 'Service details are not available right now. Refresh in a little while.')}
+                  </p>
+                </div>
               )}
             </section>
           )}
@@ -107,12 +123,12 @@ const ShopOrder = () => {
           {order.telegram?.connected && (
             <p className="text-sm text-muted-foreground">
               {t('این سرویس به تلگرام وصل است. هشدارها و مدیریت آن در ', 'This service is connected to Telegram. Its alerts and management are in ')}
-              <a href="https://t.me/getbnbot" target="_blank" rel="noreferrer" className="text-primary underline">{t('ربات', 'the bot')}</a>
+              <a href={BOT_URL} target="_blank" rel="noreferrer" className="font-semibold text-brand underline underline-offset-4">{t('ربات', 'the bot')}</a>
               {t(' است.', '.')}
             </p>
           )}
 
-          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-2 rounded-3xl bg-muted p-5 sm:px-8">
             <dt className="text-muted-foreground">{t('شماره سفارش', 'Order number')}</dt>
             <dd><bdi>{order.orderNumber}</bdi></dd>
             <dt className="text-muted-foreground">{t('پلن', 'Plan')}</dt>
@@ -140,7 +156,7 @@ const ShopOrder = () => {
               </div>
               {order.service?.renewalLocationCode && (renewing ? (
                 <section className="space-y-3">
-                  <h2 className="text-lg font-semibold">{t('تمدید', 'Renew')}</h2>
+                  <h2 className="text-xl font-bold">{t('تمدید', 'Renew')}</h2>
                   <RenewPanel
                     target={{ orderToken: token }}
                     locationCode={order.service.renewalLocationCode}
@@ -148,7 +164,7 @@ const ShopOrder = () => {
                   />
                 </section>
               ) : (
-                <Button variant="outline" onClick={() => setRenewing(true)}>{t('تمدید این سرویس', 'Renew this service')}</Button>
+                <Button size="lg" variant="outline" className="w-full sm:w-auto" onClick={() => setRenewing(true)}>{t('تمدید این سرویس', 'Renew this service')}</Button>
               ))}
             </>
           )}
