@@ -26,7 +26,7 @@ function createShop(): Shop {
       guestChatId: process.env.SHOP_GUEST_CHAT_ID || null,
       adminChatId: process.env.SHOP_ADMIN_CHAT_ID || null,
       miniApp: process.env.TELEGRAM_BOT_ID
-        ? { botId: process.env.TELEGRAM_BOT_ID, url: process.env.TELEGRAM_MINI_APP_URL || 'https://t.me/getbnbot/connect' }
+        ? { botId: process.env.TELEGRAM_BOT_ID, url: process.env.TELEGRAM_MINI_APP_URL || 'https://t.me/getbnbot/bnets' }
         : null,
       // Derived, so there is one secret less to set. A new bot token logs customers out.
       secret: tag(token, 'shop'),
