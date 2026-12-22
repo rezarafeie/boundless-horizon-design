@@ -39,6 +39,7 @@ final class FakeMirza extends Mirza
             ['code_product' => 'free', 'name_product' => 'Free', 'price_product' => '0'] + $base,
             ['code_product' => 'off', 'name_product' => 'Off', 'status_product' => 'disable'] + $base,
             ['code_product' => 'once', 'name_product' => 'Once', 'one_buy_status' => '1'] + $base,
+            ['code_product' => 'hours', 'name_product' => 'Hours', 'time_unit' => 'hour'] + $base,
             ['code_product' => 'hidden', 'name_product' => 'Hidden', 'hide_panel' => '["Germany"]'] + $base,
         ];
     }

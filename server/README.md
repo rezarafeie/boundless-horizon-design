@@ -9,7 +9,8 @@ sessions are kept here, in one SQLite file, so that a payment is never lost or u
 
 ## Install or update
 
-On the bot's server, with a copy of this repository:
+On the bot's server (Ubuntu or Debian, Apache or nginx, PHP 8.2 or newer), with a copy
+of this repository:
 
 ```sh
 sudo bash server/install.sh

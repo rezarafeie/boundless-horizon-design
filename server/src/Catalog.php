@@ -27,6 +27,8 @@ final class Catalog
                 // "First purchase only" offers need the bot's own purchase flow.
                 || (string) $product['one_buy_status'] === '1'
                 || (int) $product['price_product'] < self::MIN_PRICE_TOMAN
+                // Newer bots can count in other units, but renewals are sent in days.
+                || ($product['time_unit'] ?? 'day') !== 'day'
             ) {
                 continue;
             }
