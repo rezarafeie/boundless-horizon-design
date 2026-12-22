@@ -37,11 +37,13 @@ function createShop(): Shop {
 let shop: Shop | null = null;
 
 /** Preview deployments don't get the bot's token, so they show the live site's plans and sell nothing. */
+// The project's own address, which works whatever bnets.co points at.
+const LIVE_API = 'https://bnets-zeta.vercel.app/api/shop';
 const isPreview = process.env.VERCEL_ENV === 'preview' && !process.env.MIRZA_API_TOKEN;
 
 async function handlePreview(input: { action?: unknown }): Promise<Response> {
   if (input.action !== 'catalog') throw new ShopError('preview_only');
-  const live = await fetch(`https://${setting('VERCEL_PROJECT_PRODUCTION_URL')}/api/shop`, {
+  const live = await fetch(LIVE_API, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action: 'catalog' }),
