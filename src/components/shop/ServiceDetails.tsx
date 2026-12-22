@@ -1,11 +1,20 @@
-import { Copy } from 'lucide-react';
+import { Check, Copy, Download, QrCode, Smartphone } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
 import { toast } from 'sonner';
+import { renderSVG } from 'uqr';
+import { List, Row } from '@/components/app/List';
+import { Sheet } from '@/components/app/Sheet';
+import { Bowl } from '@/components/brand/Bowl';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
 import type { ShopServiceDetail } from '@/services/shopApi';
 import { useShopText } from './shopText';
+import { vpnApps } from './vpnApps';
 
 const GB = 1024 ** 3;
+const DAY = 24 * 60 * 60 * 1000;
+const LOW = 0.15;
+
+type Live = NonNullable<ShopServiceDetail['live']>;
 
 const STATUS: Record<string, [fa: string, en: string]> = {
   active: ['فعال', 'Active'],
@@ -15,60 +24,127 @@ const STATUS: Record<string, [fa: string, en: string]> = {
   disabled: ['غیرفعال', 'Disabled'],
 };
 
-export const CopyField = ({ label, value }: { label: string; value: string }) => {
+/** Gigabytes left; null when the service has no limit. */
+export const gigabytesLeft = (live: Live) =>
+  live.limitBytes ? Math.max(0, live.limitBytes - (live.usedBytes ?? 0)) / GB : null;
+
+/** A row that copies a link. With `qr` it can also show the link to another device's camera. */
+export const CopyRow = ({ label, hint, value, qr }: { label: string; hint?: string; value: string; qr?: boolean }) => {
   const { t } = useShopText();
+  const [showQr, setShowQr] = useState(false);
+  const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(value);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
       toast.success(t('کپی شد', 'Copied'));
     } catch {
-      toast.error(t('کپی نشد. متن را دستی انتخاب کنید.', 'Could not copy. Select the text instead.'));
+      // Without clipboard access the QR sheet and this message still show the link itself.
+      toast.error(t('کپی نشد. متن را دستی انتخاب کنید.', 'Could not copy. Select the text instead.'), { description: value, duration: 20_000 });
     }
   };
+
   return (
-    <div className="space-y-1">
-      <span className="text-sm text-muted-foreground">{label}</span>
-      <div className="flex items-center gap-2 rounded-md border bg-muted/40 p-2">
-        <code dir="ltr" className="min-w-0 flex-1 truncate text-left text-sm">{value}</code>
-        <Button type="button" size="icon" variant="ghost" onClick={copy} aria-label={t('کپی', 'Copy')}>
-          <Copy className="h-4 w-4" />
-        </Button>
+    <div className="flex items-stretch">
+      <div className="min-w-0 flex-1"><Row icon={copied ? Check : Copy} label={label} hint={hint} onClick={copy} /></div>
+      {qr && (
+        <>
+          <button
+            type="button"
+            aria-label={t('کد QR', 'QR code')}
+            className="flex w-14 shrink-0 items-center justify-center transition-colors hover:bg-foreground/[0.03] active:bg-foreground/[0.07]"
+            onClick={() => setShowQr(true)}
+          >
+            <QrCode className="h-5 w-5" strokeWidth={1.7} />
+          </button>
+          <Sheet title={t('کد QR', 'QR code')} open={showQr} onOpenChange={setShowQr}>
+            <div className="flex flex-col items-center gap-4 text-center">
+              <div className="w-full max-w-64 rounded-3xl bg-white p-3" dangerouslySetInnerHTML={{ __html: renderSVG(value, { border: 1 }) }} />
+              <p className="text-sm text-muted-foreground">{t('با برنامه‌ی اتصال روی دستگاه دیگر اسکن کنید.', 'Scan it with the VPN app on another device.')}</p>
+            </div>
+          </Sheet>
+        </>
+      )}
+    </div>
+  );
+};
+
+/** How much of the service is left: the number, the level and the days. */
+const ServiceUsage = ({ live }: { live: Live }) => {
+  const { t, number, date, gigabytes } = useShopText();
+  const used = (live.usedBytes ?? 0) / GB;
+  const left = gigabytesLeft(live);
+  const level = left === null ? null : (left * GB) / live.limitBytes!;
+  const status = live.status && STATUS[live.status];
+  const daysLeft = live.expiresAt && Math.max(0, Math.ceil((Date.parse(live.expiresAt) - Date.now()) / DAY));
+
+  return (
+    <div className="pb-2 pt-6">
+      <Bowl value={level ?? 1} low={level !== null && level < LOW}>
+        <span className="big-number">{number(left ?? used, 1)}</span>
+        <span className="mt-1 text-muted-foreground">
+          {left === null ? t(`${gigabytes} مصرف`, `${gigabytes} used`) : t(`${gigabytes} مانده`, `${gigabytes} left`)}
+        </span>
+      </Bowl>
+      <div className="mt-5 text-center">
+        <p className="text-lg font-bold">
+          {live.expiresAt
+            ? t(`${number(Number(daysLeft))} روز مانده`, `${number(Number(daysLeft))} days left`)
+            : t('بدون تاریخ پایان', 'No end date')}
+        </p>
+        <p className="text-muted-foreground">
+          {[
+            status && t(...status),
+            live.expiresAt && t(`تا ${date(live.expiresAt)}`, `until ${date(live.expiresAt)}`),
+            level !== null && t(
+              `${number(used, 1)} از ${number(live.limitBytes! / GB, 1)} مصرف شده`,
+              `${number(used, 1)} of ${number(live.limitBytes! / GB, 1)} ${gigabytes} used`,
+            ),
+          ].filter(Boolean).join(' · ')}
+        </p>
       </div>
     </div>
   );
 };
 
-export const ServiceDetails = ({ service }: { service: ShopServiceDetail }) => {
-  const { t, number, date } = useShopText();
+/** What a service offers its owner. `children` are more rows for the same list. */
+export const ServiceDetails = ({ service, children }: { service: ShopServiceDetail; children?: ReactNode }) => {
+  const { t, number } = useShopText();
+  const [recommended, ...others] = vpnApps();
   const { live } = service;
-  if (!live) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        {t('سرور الان جواب نمی‌دهد. کمی بعد صفحه را تازه کنید.', 'The server is not answering. Refresh in a little while.')}
-      </p>
-    );
-  }
-  const used = live.usedBytes ?? 0;
-  const status = live.status && STATUS[live.status];
+  const url = live?.subscriptionUrl;
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap justify-between gap-2 text-sm">
-        {status && <span>{t(...status)}</span>}
-        <span>{live.expiresAt ? t(`تا ${date(live.expiresAt)}`, `Until ${date(live.expiresAt)}`) : t('بدون تاریخ پایان', 'No end date')}</span>
-      </div>
-      <div className="space-y-1">
-        {live.limitBytes ? <Progress value={Math.min(100, (used / live.limitBytes) * 100)} /> : null}
-        <p className="text-sm text-muted-foreground">
-          {live.limitBytes
-            ? t(`${number(used / GB, 1)} از ${number(live.limitBytes / GB, 1)} گیگابایت مصرف شده`, `${number(used / GB, 1)} of ${number(live.limitBytes / GB, 1)} GB used`)
-            : t(`${number(used / GB, 1)} گیگابایت مصرف شده`, `${number(used / GB, 1)} GB used`)}
+    <div className="space-y-6">
+      {live ? <ServiceUsage live={live} /> : (
+        <p className="py-6 text-center text-muted-foreground">
+          {t('سرور الان جواب نمی‌دهد. کمی بعد صفحه را تازه کنید.', 'The server is not answering. Refresh in a little while.')}
         </p>
-      </div>
-      {live.subscriptionUrl && <CopyField label={t('لینک اشتراک', 'Subscription link')} value={live.subscriptionUrl} />}
-      {!live.subscriptionUrl && live.links.map((link, index) => (
-        <CopyField key={link} label={t(`کانفیگ ${number(index + 1)}`, `Config ${index + 1}`)} value={link} />
-      ))}
+      )}
+      {url && (
+        <Button size="lg" className="mx-auto flex w-full max-w-sm" asChild>
+          <a href={recommended.open(url)}>{t(`افزودن به ${recommended.name}`, `Add to ${recommended.name}`)}</a>
+        </Button>
+      )}
+      <List>
+        {url && others.map((app) => (
+          <Row key={app.name} icon={Smartphone} label={t(`افزودن به ${app.name}`, `Add to ${app.name}`)} href={app.open(url)} />
+        ))}
+        {url && <CopyRow qr label={t('کپی لینک اتصال', 'Copy connection link')} value={url} />}
+        {!url && live?.links.map((link, index) => (
+          <CopyRow key={link} qr label={t(`کپی کانفیگ ${number(index + 1)}`, `Copy config ${index + 1}`)} value={link} />
+        ))}
+        {children}
+        {live && (
+          <Row
+            icon={Download}
+            label={t(`نصب ${recommended.name}`, `Install ${recommended.name}`)}
+            hint={t('اگر برنامه را هنوز ندارید', 'If you don’t have the app yet')}
+            href={recommended.install}
+          />
+        )}
+      </List>
     </div>
   );
 };

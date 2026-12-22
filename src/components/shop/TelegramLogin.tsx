@@ -2,11 +2,11 @@ import { useMutation } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { Label } from '@/components/ui/label';
+import { BOT_URL } from '@/lib/links';
 import { shopApi, shopSession } from '@/services/shopApi';
 import { useShopText } from './shopText';
-
-const BOT_URL = 'https://t.me/getbnbot';
 
 /** Turns Persian and Arabic digits into the ones the server expects. */
 const latinDigits = (value: string) =>
@@ -35,7 +35,7 @@ export const TelegramLogin = ({ onLogin }: { onLogin: (session: string) => void 
   };
 
   return (
-    <form onSubmit={submit} className="space-y-4 rounded-lg border bg-card p-5">
+    <form onSubmit={submit} className="space-y-5">
       {!request.data ? (
         <div className="space-y-2">
           <Label htmlFor="shop-telegram">{t('آیدی تلگرام', 'Telegram username')}</Label>
@@ -50,7 +50,7 @@ export const TelegramLogin = ({ onLogin }: { onLogin: (session: string) => void 
           />
           <p className="text-sm text-muted-foreground">
             {t('ربات یک کد ورود برایتان می‌فرستد. اگر هنوز از ربات استفاده نکرده‌اید، اول ', 'The bot will send you a login code. If you have not used it yet, first ')}
-            <a href={BOT_URL} target="_blank" rel="noreferrer" className="text-primary underline">
+            <a href={BOT_URL} target="_blank" rel="noreferrer" className="text-foreground underline underline-offset-4">
               {t('ربات را باز کنید و استارت بزنید', 'open the bot and press Start')}
             </a>
             {t('. آیدی عددی تلگرام هم قابل قبول است.', '. Your numeric Telegram ID works too.')}
@@ -59,17 +59,22 @@ export const TelegramLogin = ({ onLogin }: { onLogin: (session: string) => void 
       ) : (
         <div className="space-y-2">
           <Label htmlFor="shop-code">{t('کد ورود', 'Login code')}</Label>
-          <Input
-            id="shop-code"
-            dir="ltr"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            required
-            autoFocus
-            value={code}
-            onChange={(event) => setCode(event.target.value)}
-          />
+          <div dir="ltr">
+            <InputOTP
+              id="shop-code"
+              maxLength={6}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              required
+              autoFocus
+              value={code}
+              onChange={setCode}
+            >
+              <InputOTPGroup className="gap-2">
+                {[0, 1, 2, 3, 4, 5].map((index) => <InputOTPSlot key={index} index={index} />)}
+              </InputOTPGroup>
+            </InputOTP>
+          </div>
           <p className="text-sm text-muted-foreground">
             {t(
               'اگر این حساب در ربات باشد، کد ۶ رقمی همین حالا در تلگرام برایتان رسیده است.',
@@ -80,13 +85,14 @@ export const TelegramLogin = ({ onLogin }: { onLogin: (session: string) => void 
       )}
       {failure && <p role="alert" className="text-sm text-destructive">{error(failure)}</p>}
       <div className="flex gap-2">
-        <Button type="submit" disabled={request.isPending || verify.isPending}>
+        <Button type="submit" size="lg" className="flex-1" disabled={request.isPending || verify.isPending}>
           {request.data ? t('ورود', 'Log in') : t('ارسال کد', 'Send code')}
         </Button>
         {request.data && (
           <Button
             type="button"
             variant="ghost"
+            size="lg"
             onClick={() => {
               request.reset();
               verify.reset();

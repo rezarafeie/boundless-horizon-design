@@ -1,0 +1,102 @@
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import type { ShopProduct } from '@/services/shopApi';
+import { useShopText } from './shopText';
+import { TelegramLogin } from './TelegramLogin';
+
+interface Props {
+  product: ShopProduct;
+  loggedIn: boolean;
+  guestAllowed: boolean;
+  useTelegram: boolean;
+  contact: string;
+  paying: boolean;
+  error: unknown;
+  onContact: (contact: string) => void;
+  onUseTelegram: (use: boolean) => void;
+  onLogin: (session: string) => void;
+  onLogout: () => void;
+  onPay: () => void;
+}
+
+/** What is being bought, who buys it, and the pay button. */
+export const Checkout = ({
+  product, loggedIn, guestAllowed, useTelegram, contact, paying, error,
+  onContact, onUseTelegram, onLogin, onLogout, onPay,
+}: Props) => {
+  const text = useShopText();
+  const { t } = text;
+  const askLogin = !loggedIn && (useTelegram || !guestAllowed);
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-2 rounded-3xl bg-card p-5">
+        <div className="flex items-end justify-between gap-4">
+          <p>
+            <span className="block text-xl font-bold">{text.volume(product.volumeGb)}</span>
+            <span className="text-muted-foreground">{text.days(product.days)}</span>
+          </p>
+          <p className="text-lg font-bold">{text.price(product.priceToman)}</p>
+        </div>
+        {product.note && <p dir="auto" className="text-sm text-muted-foreground">{product.note}</p>}
+      </div>
+
+      {loggedIn && (
+        <p className="text-sm text-muted-foreground">
+          {t('با تلگرام وارد شده‌اید. سرویس در ربات هم دیده می‌شود. ', 'You are logged in with Telegram. The service will also show in the bot. ')}
+          <button type="button" className="text-foreground underline underline-offset-4" onClick={onLogout}>
+            {t('خروج', 'Log out')}
+          </button>
+        </p>
+      )}
+      {askLogin && <TelegramLogin onLogin={onLogin} />}
+      {!askLogin && (
+        <form
+          className="space-y-5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            onPay();
+          }}
+        >
+          {!loggedIn && (
+            <div className="space-y-2">
+              <Label htmlFor="shop-contact">{t('شماره موبایل یا ایمیل', 'Mobile number or email')}</Label>
+              <Input
+                id="shop-contact"
+                dir="ltr"
+                autoComplete="email"
+                inputMode="email"
+                value={contact}
+                onChange={(event) => onContact(event.target.value)}
+              />
+              <p className="text-sm text-muted-foreground">
+                {t(
+                  'اگر لینک سرویس را گم کنید، پشتیبانی با همین مشخصات پیدایش می‌کند.',
+                  'If you lose your service link, support finds it with this.',
+                )}
+              </p>
+            </div>
+          )}
+          {Boolean(error) && <p role="alert" className="text-sm text-destructive">{text.error(error)}</p>}
+          <Button type="submit" size="lg" className="w-full" disabled={paying || (!loggedIn && !contact.trim())}>
+            {paying
+              ? t('در حال رفتن به درگاه بانک…', 'Opening the payment page…')
+              : t(`پرداخت ${text.price(product.priceToman)}`, `Pay ${text.price(product.priceToman)}`)}
+          </Button>
+        </form>
+      )}
+      {!loggedIn && guestAllowed && (
+        <button
+          type="button"
+          className="min-h-11 w-full text-center text-sm text-muted-foreground transition-colors hover:text-foreground"
+          onClick={() => onUseTelegram(!useTelegram)}
+        >
+          {useTelegram
+            ? t('خرید بدون تلگرام', 'Buy without Telegram')
+            : t('مشتری ربات هستید؟ با تلگرام وارد شوید', 'Already use the bot? Log in with Telegram')}
+        </button>
+      )}
+    </div>
+  );
+};

@@ -25,6 +25,9 @@ lost or used twice.
 The Blob store adds its own settings when it is connected to the project. Changed
 settings take effect on the next deployment.
 
+Preview deployments have no bot token. They show the live site's plans and refuse everything
+else.
+
 An order takes about 3 Blob writes. The Hobby plan includes 2,000 a month and blocks
 the store for 30 days beyond that.
 

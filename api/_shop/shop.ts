@@ -35,6 +35,7 @@ export type ErrorCode =
   | 'bot_start_required'
   | 'telegram_unverified'
   | 'already_connected'
+  | 'preview_only'
   | 'upstream';
 
 export class ShopError extends Error {

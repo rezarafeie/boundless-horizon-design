@@ -4,5 +4,5 @@
   "installCommand": "npm ci",
   "regions": ["fra1"],
   "functions": { "api/shop.ts": { "maxDuration": 120 } },
-  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
+  "rewrites": [{ "source": "/v2/:path*", "destination": "/v2/index.html" }, { "source": "/((?!api/).*)", "destination": "/index.html" }]
 }

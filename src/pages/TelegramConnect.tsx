@@ -1,18 +1,19 @@
 import { useMutation } from '@tanstack/react-query';
-import { CheckCircle2 } from 'lucide-react';
+import { CircleAlert, CircleCheck } from 'lucide-react';
 import { useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
+import { Notice } from '@/components/app/Notice';
 import { useShopText } from '@/components/shop/shopText';
 import { Button } from '@/components/ui/button';
+import { BOT_URL } from '@/lib/links';
 import { shopApi, ShopApiError, shopSession } from '@/services/shopApi';
-
-const BOT_URL = 'https://t.me/getbnbot?start=start';
 
 interface WebApp {
   initData: string;
   initDataUnsafe: { user?: { allows_write_to_pm?: boolean } };
   isVersionAtLeast(version: string): boolean;
   ready(): void;
+  expand(): void;
   close(): void;
   requestWriteAccess(callback: (allowed: boolean) => void): void;
   openTelegramLink(url: string): void;
@@ -39,6 +40,7 @@ function loadWebApp(): Promise<WebApp> {
 async function connect() {
   const app = await loadWebApp();
   app.ready();
+  app.expand();
   if (!app.initData) throw new ShopApiError('not_in_telegram');
   // The bot can write to people who never started it only with their permission.
   if (!app.initDataUnsafe.user?.allows_write_to_pm && app.isVersionAtLeast('6.9')) {
@@ -57,7 +59,7 @@ const TelegramConnect = () => {
 
   const openBot = () => {
     const app = window.Telegram!.WebApp;
-    app.openTelegramLink(BOT_URL);
+    app.openTelegramLink(`${BOT_URL}?start=start`);
     if (result.isSuccess) app.close();
   };
   const failure = result.error instanceof ShopApiError ? result.error.message : null;
@@ -65,31 +67,29 @@ const TelegramConnect = () => {
   if (result.isSuccess && !result.data.serviceName) return <Navigate to="/renewal" replace />;
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-5 bg-background p-6 text-center">
-      {!result.isSuccess && !result.error && (
-        <p className="text-muted-foreground">{t('در حال اتصال به تلگرام…', 'Connecting to Telegram…')}</p>
-      )}
+    <main className="mx-auto flex min-h-[100svh] max-w-md flex-col justify-center p-6">
+      {!result.isSuccess && !result.error && <Notice title={t('در حال اتصال به تلگرام…', 'Connecting to Telegram…')} />}
       {result.isSuccess && (
-        <>
-          <CheckCircle2 className="h-14 w-14 text-green-600" aria-hidden />
-          <h1 className="text-2xl font-bold">{t('سرویس به تلگرام وصل شد', 'Your service is connected')}</h1>
-          <p className="text-muted-foreground">
-            {t('هشدارها و مدیریت سرویس از این به بعد در ربات است.', 'Alerts and service management are now in the bot.')}
-          </p>
-          <p><bdi>{result.data.serviceName}</bdi></p>
-          <Button size="lg" onClick={openBot}>{t('رفتن به ربات', 'Go to the bot')}</Button>
-        </>
+        <Notice
+          icon={CircleCheck}
+          title={t('سرویس به تلگرام وصل شد', 'Your service is connected')}
+          actions={<Button size="lg" onClick={openBot}>{t('رفتن به ربات', 'Go to the bot')}</Button>}
+        >
+          <p className="font-medium text-foreground"><bdi>{result.data.serviceName}</bdi></p>
+          <p>{t('هشدارها و مدیریت سرویس از این به بعد در ربات است.', 'Alerts and service management are now in the bot.')}</p>
+        </Notice>
       )}
       {result.error && (
-        <>
-          <p role="alert">{error(result.error)}</p>
-          {failure === 'bot_start_required' && (
-            <Button size="lg" onClick={openBot}>{t('باز کردن ربات', 'Open the bot')}</Button>
+        <Notice
+          icon={CircleAlert}
+          title={error(result.error)}
+          actions={failure !== 'not_in_telegram' && (
+            <>
+              {failure === 'bot_start_required' && <Button size="lg" onClick={openBot}>{t('باز کردن ربات', 'Open the bot')}</Button>}
+              <Button size="lg" variant="outline" onClick={() => mutate()}>{t('تلاش دوباره', 'Try again')}</Button>
+            </>
           )}
-          {failure !== 'not_in_telegram' && (
-            <Button variant="outline" onClick={() => mutate()}>{t('تلاش دوباره', 'Try again')}</Button>
-          )}
-        </>
+        />
       )}
     </main>
   );

@@ -14,6 +14,7 @@ const ERRORS: Record<string, [fa: string, en: string]> = {
   telegram_unverified: ['تلگرام این ورود را تأیید نکرد. تلگرام را به‌روز کنید و این صفحه را دوباره از ربات باز کنید.', 'Telegram did not confirm this login. Update Telegram and open this page from the bot again.'],
   already_connected: ['این سرویس قبلاً به یک حساب تلگرام دیگر وصل شده است.', 'This service is already connected to another Telegram account.'],
   not_in_telegram: ['این صفحه را از دکمه‌ی «اتصال به تلگرام» در صفحه‌ی سفارش باز کنید.', 'Open this page with the “Connect Telegram” button on your order page.'],
+  preview_only: ['این نسخه‌ی پیش‌نمایش است و خرید و سرویس در آن کار نمی‌کند.', 'This is a preview: buying and services don’t work here.'],
   not_found: ['پیدا نشد. لینک را بررسی کنید.', 'Not found. Check the link.'],
   bad_request: ['اطلاعات وارد شده درست نیست.', 'The details entered are not valid.'],
 };
@@ -31,7 +32,11 @@ export function useShopText() {
   return {
     t,
     number,
+    /** The bot's plan names open with emoji. */
+    planName: (name: string) => name.replace(/^[^\p{L}\p{N}]+/u, ''),
     price: (toman: number) => t(`${number(toman)} تومان`, `${number(toman)} Toman`),
+    // The unit apart from the number, for places that set the number large.
+    gigabytes: t('گیگابایت', 'GB'),
     volume: (gb: number) => (gb ? t(`${number(gb, 1)} گیگابایت`, `${number(gb, 1)} GB`) : t('حجم نامحدود', 'Unlimited data')),
     days: (days: number) => (days ? t(`${number(days)} روز`, `${number(days)} days`) : t('زمان نامحدود', 'No time limit')),
     date: (iso: string) => new Date(iso).toLocaleDateString(locale, { dateStyle: 'medium' }),
