@@ -24,8 +24,8 @@ export const TabBar = () => {
         {active >= 0 && (
           <span
             aria-hidden
-            className="pointer-events-none absolute top-2.5 flex h-8 justify-center transition-[inset-inline-start] duration-500 ease-[var(--ease-open)]"
-            style={{ width: 'calc((100% - 1rem) / 4)', insetInlineStart: `calc(0.5rem + (100% - 1rem) / 4 * ${active})` }}
+            className="pointer-events-none absolute top-2.5 flex h-8 justify-center transition-[inset-inline-start] duration-500"
+            style={{ transitionTimingFunction: 'var(--ease-open)', width: 'calc((100% - 1rem) / 4)', insetInlineStart: `calc(0.5rem + (100% - 1rem) / 4 * ${active})` }}
           >
             <span className="w-16 rounded-full bg-aqua/30 dark:bg-aqua/20" />
           </span>

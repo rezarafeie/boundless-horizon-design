@@ -46,7 +46,7 @@ export const Hero = () => {
         <LogoMark className="h-8 w-8 text-aqua" />
         <span className="font-display font-bold">{t('شبکه بدون مرز', 'BNETS')}</span>
       </div>
-      <div className="flex flex-col justify-center pb-10 pt-6 lg:min-h-[100svh] lg:pb-12 lg:pt-28">
+      <div className="flex flex-col justify-center pb-10 pt-6 lg:min-h-[100svh] lg:pb-12 lg:pt-28 lg:[@media(max-height:780px)]:pb-6 lg:[@media(max-height:780px)]:pt-24">
         <Half top />
         <div className="relative flex h-[--gap] items-center justify-center">
           <div aria-hidden className="absolute inset-0 overflow-hidden">
@@ -70,11 +70,11 @@ export const Hero = () => {
         </div>
         <div className="relative">
           <Half />
-          <div className="hero-below absolute inset-x-0 top-0 mx-auto flex w-[calc(var(--ring-size)*0.78)] flex-col items-center gap-3 pt-0.5 text-center lg:gap-6 lg:pt-4">
-            <p className="text-[0.95rem] leading-relaxed text-white/85 lg:text-xl">
+          <div className="hero-below absolute inset-x-0 top-0 mx-auto flex w-[calc(var(--ring-size)*0.78)] flex-col items-center gap-3 pt-0.5 text-center lg:gap-6 lg:pt-4 lg:[@media(max-height:780px)]:gap-3 lg:[@media(max-height:780px)]:pt-1">
+            <p className="text-[0.95rem] leading-relaxed text-white/85 lg:text-xl lg:[@media(max-height:780px)]:text-base">
               {t('یک لینک می‌گیرید، به برنامه‌ی اتصال می‌دهید و وصل می‌شوید.', 'Get one link, add it to your VPN app, and you’re online.')}
             </p>
-            <Button size="xl" variant="aqua" className="max-lg:h-12 max-lg:px-7 max-lg:text-base" asChild>
+            <Button size="xl" variant="aqua" className="max-lg:h-12 max-lg:px-7 max-lg:text-base lg:[@media(max-height:780px)]:h-12" asChild>
               <Link to="/subscription">{t('خرید سرویس', 'Buy a plan')}</Link>
             </Button>
           </div>
