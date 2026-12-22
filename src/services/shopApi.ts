@@ -1,5 +1,5 @@
-// Talks to server/ in this repository, which runs next to the bot and holds its API token.
-const API_URL = import.meta.env.VITE_SHOP_API_URL ?? 'https://b.bnets.co/shop/';
+// api/shop.ts in this repository. It runs on Vercel and holds the bot's API token.
+const API_URL = '/api/shop';
 
 export interface ShopLocation {
   code: string;

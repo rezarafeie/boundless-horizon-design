@@ -1,0 +1,51 @@
+import { BlobFiles } from './_shop/blob-files.js';
+import { CatalogSource } from './_shop/catalog.js';
+import { MirzaClient } from './_shop/mirza.js';
+import { tag } from './_shop/session.js';
+import { Shop, ShopError } from './_shop/shop.js';
+import { FileStore } from './_shop/store.js';
+import { ZarinpalClient } from './_shop/zarinpal.js';
+
+function setting(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is not set`);
+  return value;
+}
+
+function createShop(): Shop {
+  const token = setting('MIRZA_API_TOKEN');
+  const mirza = new MirzaClient(setting('MIRZA_API_URL'), token);
+  const siteUrl = process.env.SHOP_SITE_URL || `https://${setting('VERCEL_PROJECT_PRODUCTION_URL')}`;
+  return new Shop(
+    mirza,
+    new ZarinpalClient(() => setting('ZARINPAL_MERCHANT_ID'), process.env.ZARINPAL_BASE_URL || undefined),
+    new FileStore(new BlobFiles()),
+    new CatalogSource(mirza),
+    {
+      siteUrl: siteUrl.replace(/\/+$/, ''),
+      guestChatId: process.env.SHOP_GUEST_CHAT_ID || null,
+      adminChatId: process.env.SHOP_ADMIN_CHAT_ID || null,
+      // Derived, so there is one secret less to set. A new bot token logs customers out.
+      secret: tag(token, 'shop'),
+    },
+  );
+}
+
+let shop: Shop | null = null;
+
+function reply(body: unknown, status = 200): Response {
+  return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+}
+
+export async function POST(request: Request): Promise<Response> {
+  try {
+    const input = await request.json().catch(() => null);
+    if (!input || typeof input !== 'object') throw new ShopError('bad_request');
+    shop ??= createShop();
+    return reply(await shop.handle(input, request.headers.get('x-real-ip') ?? 'unknown'));
+  } catch (error) {
+    if (error instanceof ShopError) return reply({ error: error.code }, error.status);
+    console.error('shop:', error);
+    return reply({ error: 'upstream' }, 502);
+  }
+}
