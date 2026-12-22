@@ -1,4 +1,4 @@
-import { ArrowLeft, Globe, MapPin, Phone, Server } from 'lucide-react';
+import { ArrowLeft, Clapperboard, Cloud, CodeXml, MapPin, Phone } from 'lucide-react';
 import { Bowl } from '@/components/brand/Bowl';
 import { LogoMark } from '@/components/brand/Logo';
 import { useShopText } from '@/components/shop/shopText';
@@ -13,6 +13,26 @@ const Landing = () => {
   const { language, setLanguage } = useLanguage();
   const phone = t('۰۲۱ ۲۸۴۲ ۷۱۳۱', '+98 21 2842 7131');
   const address = t('تهران، محمودیه، خیابان سالار، پلاک ۵۷، واحد ۳', 'Unit 3, No. 57, Salar St., Mahmoudieh, Tehran');
+  const products = [
+    {
+      href: 'https://builder.bnets.co',
+      Icon: CodeXml,
+      name: t('سازنده بدون مرز', 'BNETS Builder'),
+      text: t('سایت، اپ و کدنویسی با هوش مصنوعی. وایب کدینگ: شما می‌گویید، سازنده می‌سازد.', 'Websites, apps and code with AI. Vibe coding: you describe it, Builder makes it.'),
+    },
+    {
+      href: 'https://studio.bnets.co',
+      Icon: Clapperboard,
+      name: t('استودیو بدون مرز', 'BNETS Studio'),
+      text: t('ساخت ویدیو و عکس با هوش مصنوعی.', 'Videos and images made with AI.'),
+    },
+    {
+      href: 'https://cloud.bnets.co',
+      Icon: Cloud,
+      name: t('ابر بدون مرز', 'BNETS Cloud'),
+      text: t('بک‌اند برای سایت و اپ شما، با هوش مصنوعی.', 'A backend for your site or app, with AI.'),
+    },
+  ];
   const icon = 'flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/[0.08] text-brand [&_svg]:h-6 [&_svg]:w-6';
 
   return (
@@ -36,43 +56,33 @@ const Landing = () => {
         <section className="flex flex-col items-center gap-10 py-8 text-center lg:flex-row-reverse lg:justify-between lg:py-20 lg:text-start">
           <div className="w-full lg:w-[26rem]" aria-hidden>
             <Bowl value={0.97}>
-              <span className="text-[19cqw] font-semibold leading-none tracking-tight">www</span>
-              <span className="mt-3 text-muted-foreground">{t('سایت شما', 'your site')}</span>
+              <span className="text-[24cqw] font-semibold leading-none tracking-tight">AI</span>
+              <span className="mt-3 text-muted-foreground">{t('هوش مصنوعی', 'for making things')}</span>
             </Bowl>
           </div>
           <div className="max-w-md space-y-5">
-            <h1 className="text-4xl font-bold !leading-[1.35] lg:text-6xl">{t('میزبانی وب، بدون مرز', 'Web hosting without borders')}</h1>
+            <h1 className="text-4xl font-bold !leading-[1.35] lg:text-6xl lg:!leading-[1.3]">{t('با هوش مصنوعی بسازید، بدون مرز', 'Make it with AI, without borders')}</h1>
             <p className="text-lg text-muted-foreground">
-              {t(
-                'شبکه بدون مرز خدمات هاستینگ و میزبانی وب ارائه می‌دهد. برای مشاوره و سفارش تماس بگیرید.',
-                'BNETS provides hosting services for websites. Call us for advice and orders.',
-              )}
+              {t('سایت و اپ، ویدیو و عکس، و بک‌اند. هر کدام با ابزار خودش.', 'Sites and apps, videos and images, and backends. Each with its own tool.')}
             </p>
             <Button size="lg" className="w-full sm:w-auto" asChild>
-              <a href={PHONE}><Phone aria-hidden /><bdi dir="ltr">{phone}</bdi></a>
+              <a href="https://builder.bnets.co">{t('شروع با سازنده', 'Start with Builder')}<ArrowLeft className="ltr:rotate-180" aria-hidden /></a>
             </Button>
           </div>
         </section>
 
-        <section aria-label={t('خدمات', 'Services')} className="grid gap-4 lg:grid-cols-2">
-          <div className="flex flex-col items-start gap-3 rounded-3xl bg-card p-6 lg:p-8">
-            <span className={icon}><Server aria-hidden /></span>
-            <h2 className="text-xl font-bold">{t('هاستینگ و میزبانی وب', 'Web hosting')}</h2>
-            <p className="flex-1 text-muted-foreground">
-              {t('جایی برای سایت شما روی اینترنت. نیازتان را بگویید تا راهنمایی‌تان کنیم.', 'A home for your site on the internet. Tell us what you need and we will advise you.')}
-            </p>
-            <Button variant="secondary" className="mt-2" asChild><a href={PHONE}>{t('تماس و سفارش', 'Call to order')}</a></Button>
-          </div>
-          <div className="flex flex-col items-start gap-3 rounded-3xl bg-card p-6 lg:p-8">
-            <span className={icon}><Globe aria-hidden /></span>
-            <h2 className="text-xl font-bold">{t('اینترنت بدون مرز', 'Boundless internet')}</h2>
-            <p className="flex-1 text-muted-foreground">
-              {t('برای گوشی و کامپیوتر. آنلاین می‌خرید و لینک اتصال همان لحظه می‌رسد.', 'For phones and computers. Buy online and get your connection link right away.')}
-            </p>
-            <Button variant="secondary" className="mt-2" asChild>
-              <a href="/v3">{t('خرید و مدیریت سرویس', 'Buy or manage a service')}<ArrowLeft className="ltr:rotate-180" aria-hidden /></a>
-            </Button>
-          </div>
+        <section aria-label={t('محصولات', 'Products')} className="grid gap-4 lg:grid-cols-3">
+          {products.map(({ href, Icon, name, text }) => (
+            <a key={href} href={href} className="group flex flex-col items-start gap-3 rounded-3xl bg-card p-6 transition-transform active:scale-[0.98] lg:p-8">
+              <span className={icon}><Icon aria-hidden /></span>
+              <h2 className="text-xl font-bold">{name}</h2>
+              <p className="flex-1 text-muted-foreground">{text}</p>
+              <span className="mt-2 flex items-center gap-2 font-semibold text-brand">
+                <bdi dir="ltr">{new URL(href).host}</bdi>
+                <ArrowLeft className="h-5 w-5 transition-transform group-hover:-translate-x-1 ltr:rotate-180 ltr:group-hover:translate-x-1" aria-hidden />
+              </span>
+            </a>
+          ))}
         </section>
 
         <section aria-labelledby="contact" className="mt-4 rounded-3xl bg-card p-6 lg:p-8">
