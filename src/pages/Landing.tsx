@@ -65,7 +65,7 @@ const Landing = () => {
           </div>
           <div className="flex flex-col items-start gap-3 rounded-3xl bg-card p-6 lg:p-8">
             <span className={icon}><Globe aria-hidden /></span>
-            <h2 className="text-xl font-bold">{t('سرویس VPN', 'VPN service')}</h2>
+            <h2 className="text-xl font-bold">{t('اینترنت بدون مرز', 'Boundless internet')}</h2>
             <p className="flex-1 text-muted-foreground">
               {t('برای گوشی و کامپیوتر. آنلاین می‌خرید و لینک اتصال همان لحظه می‌رسد.', 'For phones and computers. Buy online and get your connection link right away.')}
             </p>
