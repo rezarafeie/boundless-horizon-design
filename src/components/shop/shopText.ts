@@ -11,6 +11,7 @@ const ERRORS: Record<string, [fa: string, en: string]> = {
   payment_unavailable: ['پرداخت آنلاین سایت الان در دسترس نیست. تا آن موقع از ربات t.me/getbnbot خرید یا تمدید کنید.', 'Online payment is not available right now. Until then, buy or renew in the bot: t.me/getbnbot.'],
   not_renewable: ['این سرویس از سایت قابل تمدید نیست. به پشتیبانی پیام دهید.', 'This service can’t be renewed here. Please contact support.'],
   bot_start_required: ['اول ربات را باز کنید و استارت بزنید، بعد دوباره امتحان کنید.', 'First open the bot and press Start, then try again.'],
+  telegram_unverified: ['تلگرام این ورود را تأیید نکرد. تلگرام را به‌روز کنید و این صفحه را دوباره از ربات باز کنید.', 'Telegram did not confirm this login. Update Telegram and open this page from the bot again.'],
   already_connected: ['این سرویس قبلاً به یک حساب تلگرام دیگر وصل شده است.', 'This service is already connected to another Telegram account.'],
   not_in_telegram: ['این صفحه را از دکمه‌ی «اتصال به تلگرام» در صفحه‌ی سفارش باز کنید.', 'Open this page with the “Connect Telegram” button on your order page.'],
   preview_only: ['این نسخه‌ی پیش‌نمایش است و خرید و سرویس در آن کار نمی‌کند.', 'This is a preview: buying and services don’t work here.'],

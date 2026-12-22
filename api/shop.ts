@@ -56,14 +56,18 @@ function reply(body: unknown, status = 200): Response {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  const input = await request.json().catch(() => null);
   try {
-    const input = await request.json().catch(() => null);
     if (!input || typeof input !== 'object') throw new ShopError('bad_request');
     if (isPreview) return await handlePreview(input);
     shop ??= createShop();
     return reply(await shop.handle(input, request.headers.get('x-real-ip') ?? 'unknown'));
   } catch (error) {
-    if (error instanceof ShopError) return reply({ error: error.code }, error.status);
+    if (error instanceof ShopError) {
+      // The Mini App only runs inside Telegram, so this is the one trace of why it failed.
+      if (input?.action === 'connect') console.warn('connect refused:', error.code);
+      return reply({ error: error.code }, error.status);
+    }
     console.error('shop:', error);
     return reply({ error: 'upstream' }, 502);
   }

@@ -1,11 +1,12 @@
 import { useMutation } from '@tanstack/react-query';
 import { CircleAlert, CircleCheck } from 'lucide-react';
 import { useEffect } from 'react';
+import { Navigate } from 'react-router-dom';
 import { Notice } from '@/components/app/Notice';
 import { useShopText } from '@/components/shop/shopText';
 import { Button } from '@/components/ui/button';
 import { BOT_URL } from '@/lib/links';
-import { shopApi, ShopApiError } from '@/services/shopApi';
+import { shopApi, ShopApiError, shopSession } from '@/services/shopApi';
 
 interface WebApp {
   initData: string;
@@ -45,10 +46,12 @@ async function connect() {
   if (!app.initDataUnsafe.user?.allows_write_to_pm && app.isVersionAtLeast('6.9')) {
     await new Promise((resolve) => app.requestWriteAccess(resolve));
   }
-  return await shopApi.connect({ initData: app.initData });
+  const result = await shopApi.connect({ initData: app.initData });
+  if (result.session) shopSession.set(result.session);
+  return result;
 }
 
-/** The bot's Mini App. The order page opens it with the order in the link. */
+/** The bot's Mini App. With an order in the link it connects that service; without one it opens the person's services. */
 const TelegramConnect = () => {
   const { t, error } = useShopText();
   const { mutate, ...result } = useMutation({ mutationFn: connect });
@@ -61,9 +64,11 @@ const TelegramConnect = () => {
   };
   const failure = result.error instanceof ShopApiError ? result.error.message : null;
 
+  if (result.isSuccess && !result.data.serviceName) return <Navigate to="/renewal" replace />;
+
   return (
     <main className="mx-auto flex min-h-[100svh] max-w-md flex-col justify-center p-6">
-      {!result.isSuccess && !result.error && <Notice title={t('در حال اتصال سرویس به تلگرام…', 'Connecting your service to Telegram…')} />}
+      {!result.isSuccess && !result.error && <Notice title={t('در حال اتصال به تلگرام…', 'Connecting to Telegram…')} />}
       {result.isSuccess && (
         <Notice
           icon={CircleCheck}
