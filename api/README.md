@@ -16,8 +16,8 @@ lost or used twice.
 | `MIRZA_API_TOKEN` | API token from the bot's settings |
 | `ZARINPAL_MERCHANT_ID` | Zarinpal merchant ID |
 | `SHOP_SITE_URL` | Site address customers return to after paying. Default: the project's production domain |
-| `SHOP_ADMIN_CHAT_ID` | Optional. Telegram ID that is told about sales and undelivered orders |
-| `SHOP_GUEST_CHAT_ID` | Optional. Telegram ID of a bot user that holds services bought without Telegram. Without it, customers must log in with Telegram |
+| `SHOP_ADMIN_CHAT_ID` | Optional. Telegram ID that is told about sales and undelivered orders. For sales without Telegram the message has the customer's contact and private order link, which is how support finds a lost service |
+| `SHOP_GUEST_CHAT_ID` | Optional. Telegram ID of a bot user that holds services bought without Telegram. Without it, customers must log in with Telegram. The bot sends its expiry notices for all of these services to this account |
 | `ZARINPAL_BASE_URL` | Optional. `https://sandbox.zarinpal.com` for test payments |
 
 The Blob store adds its own settings when it is connected to the project. Changed

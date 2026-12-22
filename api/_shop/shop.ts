@@ -59,6 +59,17 @@ export async function sha256(value: string): Promise<string> {
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
+/** Mobile number or email as customers type it, with Persian digits and spaces, in one form. */
+function readContact(value: unknown): string | null {
+  if (typeof value !== 'string' || value.length > 100) return null;
+  const contact = value.trim()
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660));
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) return contact;
+  const phone = contact.replace(/[\s()-]/g, '');
+  return /^\+?\d{10,15}$/.test(phone) ? phone : null;
+}
+
 function randomToken(): string {
   return [...crypto.getRandomValues(new Uint8Array(32))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
@@ -232,9 +243,8 @@ export class Shop {
     const linked = Boolean(input.session);
     const chatId = linked ? this.chatIdOf(input) : this.config.guestChatId;
     if (!chatId) throw new ShopError('telegram_required');
-    const contact = typeof input.contact === 'string' ? input.contact.trim() : '';
-    if (contact.length > 100) throw new ShopError('bad_request');
-    if (!linked && !/^(\+?\d{10,15}|[^\s@]+@[^\s@]+\.[^\s@]+)$/.test(contact)) throw new ShopError('contact_required');
+    const contact = readContact(input.contact);
+    if (!linked && !contact) throw new ShopError('contact_required');
 
     const { product, location } = await this.choose(input, text(input, 'locationCode'));
     const id = crypto.randomUUID();
@@ -243,7 +253,7 @@ export class Shop {
       kind: 'new',
       chat_id: chatId,
       linked_telegram: linked,
-      contact: contact || null,
+      contact,
       // Derived from the order, so that a retry finds the service instead of making a second one.
       service_username: `bn${id.replaceAll('-', '').slice(0, 14)}`,
       invoice_id: null,
@@ -328,7 +338,7 @@ export class Shop {
   private async orderStatus(orderToken: string) {
     let order = await this.findOrder(orderToken);
     if (order.status === 'pending') order = await this.confirmPayment(order);
-    if (order.status === 'fulfilling') order = await this.recover(order);
+    if (order.status === 'fulfilling') order = await this.recover(order, orderToken);
     if (order.status === 'paid') order = await this.fulfil(order, orderToken);
 
     let service = null;
@@ -359,12 +369,12 @@ export class Shop {
     return payment ? { ...order, status: 'paid', ref_id: payment.refId } : order;
   }
 
-  private async recover(order: Order): Promise<Order> {
+  private async recover(order: Order, orderToken: string): Promise<Order> {
     if (Date.now() - order.updated_at < FULFILMENT_TIMEOUT) return order;
     if (order.kind === 'new') return await this.change(order, { status: 'paid' });
     // Extending twice would give away a second period, so a person has to look.
     const changed = await this.change(order, { status: 'needs_review', last_error: 'renewal was interrupted' });
-    if (changed.status === 'needs_review') await this.tellAdmin(changed);
+    if (changed.status === 'needs_review') await this.tellAdmin(changed, orderToken);
     return changed;
   }
 
@@ -381,11 +391,11 @@ export class Shop {
       console.error(`order ${claimed.id}:`, message);
       const retry = claimed.kind === 'new' && claimed.attempts < MAX_FULFILMENT_ATTEMPTS;
       const failed = await this.change(claimed, { status: retry ? 'paid' : 'needs_review', last_error: message });
-      if (claimed.attempts === 1 || !retry) await this.tellAdmin(failed);
+      if (claimed.attempts === 1 || !retry) await this.tellAdmin(failed, orderToken);
       return failed;
     }
     const done = await this.change(claimed, { status: 'done', invoice_id: invoiceId, last_error: null });
-    await this.tellAdmin(done);
+    await this.tellAdmin(done, orderToken);
     if (done.linked_telegram) {
       const what = done.kind === 'new' ? 'خرید' : 'تمدید';
       await this.tell(
@@ -424,7 +434,7 @@ export class Shop {
     return (await this.store.orderByToken(order.token_hash)) ?? order;
   }
 
-  private async tellAdmin(order: Order) {
+  private async tellAdmin(order: Order, orderToken: string) {
     if (!this.config.adminChatId) return;
     const title = order.status === 'done'
       ? (order.kind === 'new' ? '🛒 فروش از سایت' : '🔄 تمدید از سایت')
@@ -439,9 +449,14 @@ export class Shop {
         `مبلغ: ${order.price_toman} تومان`,
         `کد پیگیری: ${order.ref_id}`,
         order.contact ? `تماس: ${order.contact}` : '',
-        order.linked_telegram ? `آیدی تلگرام: ${order.chat_id}` : '',
+        // Without Telegram this link is the customer's only way in, so support must be able to resend it.
+        order.linked_telegram
+          ? `آیدی تلگرام: ${order.chat_id}`
+          : `صفحه سفارش مشتری: ${this.config.siteUrl}/shop/order/${orderToken}`,
         order.status === 'done' ? '' : `خطا: ${order.last_error}`,
-      ].filter(Boolean).join('\n'),
+      ].filter(Boolean).join('\n')
+        // The bot sends messages as HTML, and Telegram drops one with a stray "<".
+        .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'),
     );
   }
 

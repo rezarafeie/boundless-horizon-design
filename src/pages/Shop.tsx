@@ -107,7 +107,10 @@ const Shop = () => {
               <Label htmlFor="shop-contact">{t('شماره موبایل یا ایمیل', 'Mobile number or email')}</Label>
               <Input id="shop-contact" dir="ltr" value={contact} onChange={(event) => setContact(event.target.value)} />
               <p className="text-sm text-muted-foreground">
-                {t('فقط برای پیگیری سفارش شما.', 'Only used to help you with this order.')}
+                {t(
+                  'اگر لینک سرویس را گم کنید، پشتیبانی با همین مشخصات پیدایش می‌کند.',
+                  'If you lose your service link, support finds it with this.',
+                )}
               </p>
             </div>
           )}

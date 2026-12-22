@@ -3,12 +3,11 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { RenewPanel } from '@/components/shop/RenewPanel';
 import { CopyField, ServiceDetails } from '@/components/shop/ServiceDetails';
-import { ShopLayout } from '@/components/shop/ShopLayout';
+import { ShopLayout, SUPPORT_URL } from '@/components/shop/ShopLayout';
 import { useShopText } from '@/components/shop/shopText';
 import { Button } from '@/components/ui/button';
 import { shopApi, ShopApiError, type ShopOrder as Order } from '@/services/shopApi';
 
-const SUPPORT_URL = 'https://t.me/bnets_support';
 const IN_PROGRESS: Order['status'][] = ['paid', 'fulfilling'];
 
 const ShopOrder = () => {

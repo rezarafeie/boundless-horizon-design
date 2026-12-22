@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import FooterSection from '@/components/FooterSection';
 import Navigation from '@/components/Navigation';
 
+export const SUPPORT_URL = 'https://t.me/bnets_support';
+
 export const ShopLayout = ({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) => (
   <div className="min-h-screen bg-background">
     <Navigation />

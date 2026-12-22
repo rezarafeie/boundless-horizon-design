@@ -87,7 +87,7 @@ class FakeMirza {
   }
 }
 
-function setup(guestChatId: string | null = '9999') {
+function setup(guestChatId: string | null = '9999', adminChatId: string | null = null) {
   const mirza = new FakeMirza();
   const files = new MemoryFiles();
   const bank = { paid: false, requested: 0 };
@@ -102,7 +102,7 @@ function setup(guestChatId: string | null = '9999') {
   const shop = new Shop(client, zarinpal as unknown as ZarinpalClient, new FileStore(files), new CatalogSource(client), {
     siteUrl: 'https://site',
     guestChatId,
-    adminChatId: null,
+    adminChatId,
     secret: 'secret',
   });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -189,6 +189,23 @@ test('asks for Telegram when guest sales are off, and for a contact when they ar
   const order = { action: 'buy', productCode: 'month', locationCode: 'de' };
   await assert.rejects(setup().call(order), fails('contact_required'));
   await assert.rejects(setup().call({ ...order, contact: 'a@example.com', productCode: 'agent' }), fails('not_available'));
+});
+
+test('sells without Telegram and gives the admin what support needs to find the order', async () => {
+  const { mirza, bank, call } = setup('9999', '7777');
+  const order = { action: 'buy', productCode: 'month', locationCode: 'de' };
+  await assert.rejects(call({ ...order, contact: '۰۹۱۲' }), fails('contact_required'));
+  const { orderToken } = await call({ ...order, contact: '۰۹۱۲ ۰۰۰-۰۰۰۰' });
+  bank.paid = true;
+  assert.equal((await call({ action: 'order', orderToken })).status, 'done');
+  assert.equal(mirza.invoices[0].id_user, '9999');
+  assert.deepEqual(mirza.messages.map((sent) => sent.chatId), ['7777']);
+  assert.match(mirza.messages[0].message, /09120000000/);
+  assert.ok(mirza.messages[0].message.includes(`https://site/shop/order/${orderToken}`));
+
+  const other = await call({ ...order, contact: 'a<b@example.com' });
+  await call({ action: 'order', orderToken: other.orderToken });
+  assert.match(mirza.messages[1].message, /a&lt;b@example\.com/);
 });
 
 test('logs in with the code from the bot, once', async () => {

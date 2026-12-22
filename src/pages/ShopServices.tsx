@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RenewPanel } from '@/components/shop/RenewPanel';
 import { ServiceDetails } from '@/components/shop/ServiceDetails';
-import { ShopLayout } from '@/components/shop/ShopLayout';
+import { ShopLayout, SUPPORT_URL } from '@/components/shop/ShopLayout';
 import { useShopText } from '@/components/shop/shopText';
 import { TelegramLogin } from '@/components/shop/TelegramLogin';
 import { Button } from '@/components/ui/button';
@@ -67,6 +67,7 @@ const ShopServices = () => {
     enabled: session !== null,
     retry: (count, failure) => !(failure instanceof ShopApiError && failure.message === 'login_required') && count < 3,
   });
+  const catalog = useQuery({ queryKey: ['shop', 'catalog'], queryFn: shopApi.catalog });
   const loggedOut = !session || (services.error instanceof ShopApiError && services.error.message === 'login_required');
 
   return (
@@ -87,6 +88,22 @@ const ShopServices = () => {
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {loggedOut && catalog.data?.guestAllowed && (
+        <section className="space-y-2">
+          <h2 className="text-lg font-semibold">{t('بدون تلگرام خرید کرده‌اید؟', 'Bought without Telegram?')}</h2>
+          <p className="text-muted-foreground">
+            {t(
+              'لینک صفحه‌ی سفارش را باز کنید و همان‌جا تمدید کنید. اگر لینک را ندارید، شماره موبایل یا ایمیل خریدتان را به ',
+              'Open the link to your order page and renew there. If you lost it, send the mobile number or email you used to ',
+            )}
+            <a href={SUPPORT_URL} target="_blank" rel="noreferrer" className="text-primary underline">
+              {t('پشتیبانی', 'support')}
+            </a>
+            {t(' بدهید.', '.')}
+          </p>
         </section>
       )}
 
