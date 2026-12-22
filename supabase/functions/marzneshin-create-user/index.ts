@@ -1,5 +1,6 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { adminOnly } from '../_shared/admin-only.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -334,7 +335,7 @@ async function createMarzneshinUser(
   throw new Error('Failed to create user with enhanced service mapping - all format attempts failed');
 }
 
-Deno.serve(async (req) => {
+Deno.serve(adminOnly(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -508,4 +509,4 @@ Deno.serve(async (req) => {
       }
     );
   }
-});
+}));

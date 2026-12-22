@@ -11,10 +11,11 @@ export const useSupabaseConnection = () => {
     
     const checkConnection = async () => {
       try {
-        // Simple connection test - try to get server time
-        const { error } = await supabase.from('subscriptions').select('count').limit(1);
+        // Visitors may not read this table. A refusal has an error code and proves
+        // that the server answered; a failed connection has none.
+        const { error } = await supabase.from('subscriptions').select('id').limit(1);
         
-        if (error) {
+        if (error && !error.code) {
           console.error('Supabase connection error:', error);
           setIsConnected(false);
           setShowNotification(true);

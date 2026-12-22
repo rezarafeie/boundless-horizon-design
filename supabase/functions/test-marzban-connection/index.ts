@@ -1,5 +1,6 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { adminOnly } from '../_shared/admin-only.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -375,7 +376,7 @@ async function testMarzbanConnection(): Promise<{ success: boolean; message: str
           authResults: authResults,
           troubleshooting: [
             'Verify MARZBAN_ADMIN_USERNAME is correct (should be "bnets")',
-            'Verify MARZBAN_ADMIN_PASSWORD is correct (should be "reza1234")',
+            'Verify MARZBAN_ADMIN_PASSWORD is correct',
             'Check if the admin user exists in Marzban',
             'Ensure the admin user has proper permissions',
             'Try accessing the panel manually to verify credentials'
@@ -399,7 +400,7 @@ async function testMarzbanConnection(): Promise<{ success: boolean; message: str
   }
 }
 
-Deno.serve(async (req) => {
+Deno.serve(adminOnly(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -436,4 +437,4 @@ Deno.serve(async (req) => {
       }
     );
   }
-});
+}));

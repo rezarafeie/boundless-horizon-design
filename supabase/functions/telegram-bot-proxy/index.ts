@@ -1,14 +1,15 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.50.0'
+import { adminOnly } from '../_shared/admin-only.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
-const TELEGRAM_BASE_URL = 'https://b.bnets.co/api'
-const TELEGRAM_API_TOKEN = '6169452dd5a55778f35fcedaa1fbd7b9'
+const TELEGRAM_BASE_URL = Deno.env.get('MIRZA_API_URL')
+const TELEGRAM_API_TOKEN = Deno.env.get('MIRZA_API_TOKEN') ?? ''
 
-Deno.serve(async (req) => {
+Deno.serve(adminOnly(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders })
@@ -85,4 +86,4 @@ Deno.serve(async (req) => {
       }
     )
   }
-})
+}))
