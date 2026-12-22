@@ -21,11 +21,8 @@ export default {
 		extend: {
 			fontFamily: {
 				sans: ['Estedad', 'Tahoma', 'sans-serif'],
-				display: ['var(--font-display)', 'Estedad', 'sans-serif'],
 			},
 			colors: {
-				aqua: 'hsl(var(--aqua))',
-				petrol: 'hsl(var(--petrol))',
 				brand: 'hsl(var(--brand))',
 				warn: 'hsl(var(--warn))',
 				border: 'hsl(var(--border))',
@@ -61,16 +58,7 @@ export default {
 					DEFAULT: 'hsl(var(--card))',
 					foreground: 'hsl(var(--card-foreground))'
 				},
-				sidebar: {
-					DEFAULT: 'hsl(var(--sidebar-background))',
-					foreground: 'hsl(var(--sidebar-foreground))',
-					primary: 'hsl(var(--sidebar-primary))',
-					'primary-foreground': 'hsl(var(--sidebar-primary-foreground))',
-					accent: 'hsl(var(--sidebar-accent))',
-					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
-					border: 'hsl(var(--sidebar-border))',
-					ring: 'hsl(var(--sidebar-ring))'
-				}
+				sidebar: 'hsl(var(--sidebar))'
 			},
 			borderRadius: {
 				lg: 'var(--radius)',

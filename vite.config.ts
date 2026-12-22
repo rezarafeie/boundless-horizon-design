@@ -24,8 +24,8 @@ export default defineConfig(({ mode }) => ({
         description: 'خرید و مدیریت سرویس شبکه بدون مرز',
         lang: 'fa',
         dir: 'rtl',
-        theme_color: '#07384b',
-        background_color: '#07384b',
+        theme_color: '#ffffff',
+        background_color: '#ffffff',
         display: 'standalone',
         orientation: 'portrait-primary',
         start_url: '/',
@@ -37,7 +37,7 @@ export default defineConfig(({ mode }) => ({
         ],
         shortcuts: [
           { name: 'سرویس‌های من', url: '/renewal', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
-          { name: 'خرید سرویس', url: '/subscription', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] }
+          { name: 'خرید سرویس', url: '/', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] }
         ]
       },
       workbox: {

@@ -8,10 +8,10 @@
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <meta name="theme-color" content="#07384b" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="بدون مرز" />
     <meta name="format-detection" content="telephone=no" />
     <meta property="og:title" content="شبکه بدون مرز" />
@@ -21,7 +21,10 @@
       // Before the first paint, so that dark mode and English don't flash the default look.
       try {
         var theme = localStorage.getItem('theme');
-        if (theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+        if (theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+          document.querySelector('meta[name=theme-color]').content = '#1f1f1f';
+        }
         if (localStorage.getItem('language') === 'en') { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
       } catch (e) { /* Storage is off: the defaults are fine. */ }
     </script>

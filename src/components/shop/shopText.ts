@@ -31,6 +31,8 @@ export function useShopText() {
   return {
     t,
     number,
+    /** The bot's plan names open with emoji. */
+    planName: (name: string) => name.replace(/^[^\p{L}\p{N}]+/u, ''),
     price: (toman: number) => t(`${number(toman)} تومان`, `${number(toman)} Toman`),
     // The unit apart from the number, for places that set the number large.
     gigabytes: t('گیگابایت', 'GB'),

@@ -50,7 +50,7 @@ export const TelegramLogin = ({ onLogin }: { onLogin: (session: string) => void 
           />
           <p className="text-sm text-muted-foreground">
             {t('ربات یک کد ورود برایتان می‌فرستد. اگر هنوز از ربات استفاده نکرده‌اید، اول ', 'The bot will send you a login code. If you have not used it yet, first ')}
-            <a href={BOT_URL} target="_blank" rel="noreferrer" className="font-semibold text-brand underline underline-offset-4">
+            <a href={BOT_URL} target="_blank" rel="noreferrer" className="text-foreground underline underline-offset-4">
               {t('ربات را باز کنید و استارت بزنید', 'open the bot and press Start')}
             </a>
             {t('. آیدی عددی تلگرام هم قابل قبول است.', '. Your numeric Telegram ID works too.')}

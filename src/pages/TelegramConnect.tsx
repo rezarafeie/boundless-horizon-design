@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
-import { Check, X } from 'lucide-react';
+import { CircleAlert, CircleCheck } from 'lucide-react';
 import { useEffect } from 'react';
-import { BorderMark } from '@/components/brand/BorderRing';
+import { Notice } from '@/components/app/Notice';
 import { useShopText } from '@/components/shop/shopText';
 import { Button } from '@/components/ui/button';
 import { BOT_URL } from '@/lib/links';
@@ -62,38 +62,30 @@ const TelegramConnect = () => {
   const failure = result.error instanceof ShopApiError ? result.error.message : null;
 
   return (
-    <main className="dark min-h-[100svh] bg-petrol text-white">
-      <div className="mx-auto flex min-h-[100svh] max-w-md flex-col items-center justify-center gap-5 p-6 text-center">
-        {!result.isSuccess && !result.error && (
-          <div role="status" className="flex flex-col items-center gap-6">
-            <BorderMark state="working" />
-            <p className="text-lg text-white/80">{t('در حال اتصال سرویس به تلگرام…', 'Connecting your service to Telegram…')}</p>
-          </div>
-        )}
-        {result.isSuccess && (
-          <>
-            <BorderMark state="open"><Check className="text-aqua" strokeWidth={3} /></BorderMark>
-            <h1 className="font-display text-3xl font-extrabold leading-snug">{t('سرویس به تلگرام وصل شد', 'Your service is connected')}</h1>
-            <p className="text-white/80">
-              {t('هشدارها و مدیریت سرویس از این به بعد در ربات است.', 'Alerts and service management are now in the bot.')}
-            </p>
-            <p className="rounded-full bg-white/10 px-5 py-2 font-semibold"><bdi>{result.data.serviceName}</bdi></p>
-            <Button size="lg" variant="aqua" className="w-full" onClick={openBot}>{t('رفتن به ربات', 'Go to the bot')}</Button>
-          </>
-        )}
-        {result.error && (
-          <>
-            <BorderMark state="attention"><X className="text-warn" strokeWidth={3} /></BorderMark>
-            <p role="alert" className="text-lg">{error(result.error)}</p>
-            {failure === 'bot_start_required' && (
-              <Button size="lg" variant="aqua" className="w-full" onClick={openBot}>{t('باز کردن ربات', 'Open the bot')}</Button>
-            )}
-            {failure !== 'not_in_telegram' && (
-              <Button size="lg" variant="outline" className="w-full border-white/30 hover:bg-white/10 hover:text-white" onClick={() => mutate()}>{t('تلاش دوباره', 'Try again')}</Button>
-            )}
-          </>
-        )}
-      </div>
+    <main className="mx-auto flex min-h-[100svh] max-w-md flex-col justify-center p-6">
+      {!result.isSuccess && !result.error && <Notice title={t('در حال اتصال سرویس به تلگرام…', 'Connecting your service to Telegram…')} />}
+      {result.isSuccess && (
+        <Notice
+          icon={CircleCheck}
+          title={t('سرویس به تلگرام وصل شد', 'Your service is connected')}
+          actions={<Button size="lg" onClick={openBot}>{t('رفتن به ربات', 'Go to the bot')}</Button>}
+        >
+          <p className="font-medium text-foreground"><bdi>{result.data.serviceName}</bdi></p>
+          <p>{t('هشدارها و مدیریت سرویس از این به بعد در ربات است.', 'Alerts and service management are now in the bot.')}</p>
+        </Notice>
+      )}
+      {result.error && (
+        <Notice
+          icon={CircleAlert}
+          title={error(result.error)}
+          actions={failure !== 'not_in_telegram' && (
+            <>
+              {failure === 'bot_start_required' && <Button size="lg" onClick={openBot}>{t('باز کردن ربات', 'Open the bot')}</Button>}
+              <Button size="lg" variant="outline" onClick={() => mutate()}>{t('تلاش دوباره', 'Try again')}</Button>
+            </>
+          )}
+        />
+      )}
     </main>
   );
 };

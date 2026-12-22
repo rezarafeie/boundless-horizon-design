@@ -5,10 +5,11 @@ import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AppShell } from "@/components/app/AppShell";
-import Index from "./pages/Index";
-import Shop from "./pages/Shop";
+import Home from "./pages/Home";
+import Help from "./pages/Help";
 import ShopOrder from "./pages/ShopOrder";
 import TelegramConnect from "./pages/TelegramConnect";
+import ShopService from "./pages/ShopService";
 import ShopServices from "./pages/ShopServices";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
@@ -24,16 +25,18 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route element={<AppShell />}>
-              <Route path="/" element={<Index />} />
-              <Route path="/subscription" element={<Shop />} />
+              <Route path="/" element={<Home />} />
               <Route path="/renewal" element={<ShopServices />} />
+              <Route path="/service/:invoiceId" element={<ShopService />} />
               <Route path="/shop/order/:token" element={<ShopOrder />} />
               <Route path="/settings" element={<Settings />} />
+              <Route path="/help" element={<Help />} />
               <Route path="/install" element={<InstallApp />} />
               <Route path="*" element={<NotFound />} />
             </Route>
             <Route path="/telegram" element={<TelegramConnect />} />
-            {/* Kept for people who installed the site as an app */}
+            {/* Addresses of earlier versions, kept for old links and installed apps */}
+            <Route path="/subscription" element={<Navigate to="/" replace />} />
             <Route path="/app" element={<Navigate to="/" replace />} />
             <Route path="/app/subscriptions" element={<Navigate to="/renewal" replace />} />
           </Routes>

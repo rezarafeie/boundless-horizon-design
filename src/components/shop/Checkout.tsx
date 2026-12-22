@@ -24,11 +24,11 @@ interface Props {
 const Line = ({ label, children }: { label: string; children: ReactNode }) => (
   <div className="flex items-baseline justify-between gap-6">
     <dt className="text-muted-foreground">{label}</dt>
-    <dd className="text-end font-semibold">{children}</dd>
+    <dd className="text-end font-medium">{children}</dd>
   </div>
 );
 
-/** What is being bought, who buys it, and the pay button. In a sheet on phones, beside the plans on wide screens. */
+/** What is being bought, who buys it, and the pay button. */
 export const Checkout = ({
   product, loggedIn, guestAllowed, useTelegram, contact, paying, error,
   onContact, onUseTelegram, onLogin, onLogout, onPay,
@@ -40,19 +40,18 @@ export const Checkout = ({
   return (
     <div className="space-y-6">
       <div className="space-y-3">
-        <dl className="space-y-1.5">
+        <dl className="space-y-2">
           <Line label={t('حجم', 'Data')}>{text.volume(product.volumeGb)}</Line>
           <Line label={t('زمان', 'Time')}>{text.days(product.days)}</Line>
           <Line label={t('مبلغ', 'Total')}>{text.price(product.priceToman)}</Line>
         </dl>
         {product.note && <p dir="auto" className="text-sm text-muted-foreground">{product.note}</p>}
       </div>
-      <div className="border-line" />
 
       {loggedIn && (
         <p className="text-sm text-muted-foreground">
           {t('با تلگرام وارد شده‌اید. سرویس در ربات هم دیده می‌شود. ', 'You are logged in with Telegram. The service will also show in the bot. ')}
-          <button type="button" className="font-semibold text-brand underline underline-offset-4" onClick={onLogout}>
+          <button type="button" className="text-foreground underline underline-offset-4" onClick={onLogout}>
             {t('خروج', 'Log out')}
           </button>
         </p>
@@ -85,7 +84,7 @@ export const Checkout = ({
               </p>
             </div>
           )}
-          {Boolean(error) && <p role="alert" className="text-sm font-semibold text-destructive">{text.error(error)}</p>}
+          {Boolean(error) && <p role="alert" className="text-sm text-destructive">{text.error(error)}</p>}
           <Button type="submit" size="lg" className="w-full" disabled={paying || (!loggedIn && !contact.trim())}>
             {paying
               ? t('در حال رفتن به درگاه بانک…', 'Opening the payment page…')
@@ -96,7 +95,7 @@ export const Checkout = ({
       {!loggedIn && guestAllowed && (
         <button
           type="button"
-          className="min-h-11 w-full text-center text-sm font-semibold text-brand"
+          className="min-h-11 w-full text-center text-sm text-muted-foreground transition-colors hover:text-foreground"
           onClick={() => onUseTelegram(!useTelegram)}
         >
           {useTelegram

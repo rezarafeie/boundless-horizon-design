@@ -1,6 +1,3 @@
-import { useShopText } from './shopText';
-import { Button } from '@/components/ui/button';
-
 type Platform = 'android' | 'ios' | 'desktop';
 
 interface VpnApp {
@@ -37,29 +34,9 @@ function platform(): Platform {
   return 'desktop';
 }
 
-export const OpenInApp = ({ url }: { url: string }) => {
-  const { t } = useShopText();
+/** The apps for this device, the recommended one first. */
+export function vpnApps() {
   const device = platform();
-  const apps = APPS.filter((app) => app.platforms.includes(device));
-
-  return (
-    <div className="space-y-3">
-      <div className="grid gap-2 sm:grid-cols-2">
-        {apps.map((app, index) => (
-          <Button key={app.name} size="lg" variant={index === 0 ? 'default' : 'secondary'} asChild>
-            <a href={app.open(url)}>{t(`افزودن به ${app.name}`, `Add to ${app.name}`)}</a>
-          </Button>
-        ))}
-      </div>
-      <p className="text-sm text-muted-foreground">
-        {t('برنامه را ندارید؟ اول نصبش کنید: ', 'Don’t have the app yet? Install it first: ')}
-        {apps.map((app, index) => (
-          <span key={app.name}>
-            {index > 0 && t('، ', ', ')}
-            <a href={app.install[device]} target="_blank" rel="noreferrer" className="font-semibold text-brand underline underline-offset-4">{app.name}</a>
-          </span>
-        ))}
-      </p>
-    </div>
-  );
-};
+  return APPS.filter((app) => app.platforms.includes(device))
+    .map(({ name, open, install }) => ({ name, open, install: install[device]! }));
+}
