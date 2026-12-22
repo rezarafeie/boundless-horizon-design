@@ -126,7 +126,7 @@ export const shopApi = {
   service: (session: string, invoiceId: string) => call<ShopServiceDetail>('service', { session, invoiceId }),
   order: (orderToken: string) => call<ShopOrder>('order', { orderToken }),
   connect: (proof: { initData: string } | { orderToken: string; session: string }) =>
-    call<{ serviceName: string }>('connect', proof),
+    call<{ serviceName: string | null; session: string | null }>('connect', proof),
   buy: (order: { productCode: string; locationCode: string; session?: string; contact?: string }) =>
     call<StartedPayment>('buy', order),
   renew: (order: { productCode: string } & ({ orderToken: string } | { session: string; invoiceId: string })) =>

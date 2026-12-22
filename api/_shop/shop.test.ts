@@ -343,7 +343,7 @@ test('trusts only recent data that Telegram signed for this bot', async () => {
   const { call } = setup();
   const forged = initData(3333, 'x').replace('3333', '1111');
   for (const data of [forged, initData(3333, 'x', '778'), initData(3333, 'x', BOT_ID, Date.now() - 2 * 3600_000), 'user=1']) {
-    await assert.rejects(call({ action: 'connect', initData: data }), fails('login_failed'));
+    await assert.rejects(call({ action: 'connect', initData: data }), fails('telegram_unverified'));
   }
 });
 
@@ -353,4 +353,12 @@ test("accepts Telegram's real signature", () => {
   vi.useFakeTimers({ now: 1733584787_000 });
   assert.equal(readInitData(example, '7342037359')?.userId, '279058397');
   vi.useRealTimers();
+});
+
+test('logs a person in who opens the Mini App without an order', async () => {
+  const { call } = setup();
+  const known = await call({ action: 'connect', initData: initData(1111, '') });
+  assert.equal(known.serviceName, null);
+  assert.ok(Array.isArray((await call({ action: 'my_services', session: known.session })).services));
+  await assert.rejects(call({ action: 'connect', initData: initData(4444, '') }), fails('bot_start_required'));
 });

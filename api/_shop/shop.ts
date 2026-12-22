@@ -33,6 +33,7 @@ export type ErrorCode =
   | 'payment_unavailable'
   | 'not_renewable'
   | 'bot_start_required'
+  | 'telegram_unverified'
   | 'already_connected'
   | 'upstream';
 
@@ -469,24 +470,31 @@ export class Shop {
 
   // ---- Connecting a service bought without Telegram to the customer's account ----
 
-  /** Takes either what Telegram gave the Mini App, or an order link and a login. */
+  /**
+   * Takes either what Telegram gave the Mini App, or an order link and a login.
+   * The Mini App also gets a session; opened without an order it only logs the person in.
+   */
   private async connect(input: Input) {
     let orderToken: string;
     let chatId: string;
+    let session: string | null = null;
     if (input.initData) {
       const { miniApp } = this.config;
       const launch = miniApp && readInitData(text(input, 'initData', 8192), miniApp.botId, miniApp.publicKey);
-      if (!launch) throw new ShopError('login_failed');
+      if (!launch) throw new ShopError('telegram_unverified');
       orderToken = launch.startParam;
       chatId = launch.userId;
+      session = signSession(this.config.secret, chatId, Date.now() + SESSION_LIFETIME);
     } else {
       orderToken = text(input, 'orderToken');
       chatId = this.chatIdOf(input);
     }
-    const order = await this.findOrder(orderToken);
-    if (order.status !== 'done') throw new ShopError('not_found', 404);
+    const order = orderToken ? await this.findOrder(orderToken) : null;
+    if (order && order.status !== 'done') throw new ShopError('not_found', 404);
 
-    if (!await this.mirza.userById(chatId)) {
+    const user = await this.mirza.userById(chatId);
+    if (user?.User_Status === 'block') throw new ShopError('not_found', 404);
+    if (!user) {
       try {
         await this.mirza.addUser(chatId);
       } catch (error) {
@@ -494,6 +502,7 @@ export class Shop {
         throw error;
       }
     }
+    if (!order) return { serviceName: null, session };
     if (order.move_to && Date.now() - order.updated_at < MOVE_TIMEOUT) throw new ShopError('upstream', 503);
     const before = order.invoice_id;
     const moved = await this.moveService(order, order.move_to ?? chatId);
@@ -504,7 +513,7 @@ export class Shop {
         `✅ سرویس ${moved.service_username} به حساب شما وصل شد.\nاز این به بعد هشدارهای پایان حجم و زمان همین‌جا می‌آید و می‌توانید سرویس را از بخش سرویس‌های من در ربات مدیریت کنید.`,
       );
     }
-    return { serviceName: moved.service_username };
+    return { serviceName: moved.service_username, session };
   }
 
   /**

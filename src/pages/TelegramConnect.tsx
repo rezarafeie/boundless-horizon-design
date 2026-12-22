@@ -1,9 +1,10 @@
 import { useMutation } from '@tanstack/react-query';
 import { CheckCircle2 } from 'lucide-react';
 import { useEffect } from 'react';
+import { Navigate } from 'react-router-dom';
 import { useShopText } from '@/components/shop/shopText';
 import { Button } from '@/components/ui/button';
-import { shopApi, ShopApiError } from '@/services/shopApi';
+import { shopApi, ShopApiError, shopSession } from '@/services/shopApi';
 
 const BOT_URL = 'https://t.me/getbnbot?start=start';
 
@@ -43,10 +44,12 @@ async function connect() {
   if (!app.initDataUnsafe.user?.allows_write_to_pm && app.isVersionAtLeast('6.9')) {
     await new Promise((resolve) => app.requestWriteAccess(resolve));
   }
-  return await shopApi.connect({ initData: app.initData });
+  const result = await shopApi.connect({ initData: app.initData });
+  if (result.session) shopSession.set(result.session);
+  return result;
 }
 
-/** The bot's Mini App. The order page opens it with the order in the link. */
+/** The bot's Mini App. With an order in the link it connects that service; without one it opens the person's services. */
 const TelegramConnect = () => {
   const { t, error } = useShopText();
   const { mutate, ...result } = useMutation({ mutationFn: connect });
@@ -59,10 +62,12 @@ const TelegramConnect = () => {
   };
   const failure = result.error instanceof ShopApiError ? result.error.message : null;
 
+  if (result.isSuccess && !result.data.serviceName) return <Navigate to="/renewal" replace />;
+
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-5 bg-background p-6 text-center">
       {!result.isSuccess && !result.error && (
-        <p className="text-muted-foreground">{t('در حال اتصال سرویس به تلگرام…', 'Connecting your service to Telegram…')}</p>
+        <p className="text-muted-foreground">{t('در حال اتصال به تلگرام…', 'Connecting to Telegram…')}</p>
       )}
       {result.isSuccess && (
         <>

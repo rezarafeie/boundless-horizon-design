@@ -41,6 +41,10 @@ name `bnets`. Its address has to be changed there when the site moves.
 The bot's API can't change the owner of a service. So the bot's record is deleted and added
 again for the new owner. The VPN account, its link and its usage stay as they are.
 
+Opened without an order (from the bot's menu or `t.me/getbnbot/bnets`), the Mini App logs
+the person in and shows their services. When Telegram's data is refused, the function log
+has a line `connect refused:` with the reason.
+
 ## Tests
 
 ```sh
