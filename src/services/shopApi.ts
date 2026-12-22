@@ -1,5 +1,5 @@
-import { FunctionsHttpError } from '@supabase/supabase-js';
-import { supabase } from '@/integrations/supabase/client';
+// Talks to server/ in this repository, which runs next to the bot and holds its API token.
+const API_URL = import.meta.env.VITE_SHOP_API_URL ?? 'https://b.bnets.co/shop/';
 
 export interface ShopLocation {
   code: string;
@@ -72,13 +72,14 @@ export interface StartedPayment {
 export class ShopApiError extends Error {}
 
 async function call<T>(action: string, params: Record<string, unknown> = {}): Promise<T> {
-  const { data, error } = await supabase.functions.invoke('shop', { body: { action, ...params } });
-  if (!error) return data as T;
-  let code = 'upstream';
-  if (error instanceof FunctionsHttpError) {
-    const body = await error.context.json().catch(() => null);
-    if (typeof body?.error === 'string') code = body.error;
-  }
+  const response = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, ...params }),
+  });
+  const body = await response.json().catch(() => null);
+  if (response.ok && body) return body as T;
+  const code = typeof body?.error === 'string' ? body.error : 'upstream';
   if (code === 'login_required') shopSession.clear();
   throw new ShopApiError(code);
 }
