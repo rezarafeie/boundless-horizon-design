@@ -30,7 +30,11 @@ interface RowProps {
 export const Row = ({ icon: Icon, label, hint, to, href, onClick, end }: RowProps) => {
   const body = (
     <>
-      {Icon && <Icon className="h-5 w-5 shrink-0" strokeWidth={1.7} aria-hidden />}
+      {Icon && (
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand/[0.08] text-brand">
+          <Icon className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.9} aria-hidden />
+        </span>
+      )}
       <span className="min-w-0 flex-1">
         <span className="block truncate">{label}</span>
         {hint && <span className="block text-sm text-muted-foreground">{hint}</span>}
@@ -40,7 +44,7 @@ export const Row = ({ icon: Icon, label, hint, to, href, onClick, end }: RowProp
       {!end && href?.startsWith('http') && <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden />}
     </>
   );
-  const look = 'flex min-h-14 w-full items-center gap-3.5 px-4 py-2.5 text-start';
+  const look = 'flex min-h-[3.75rem] w-full items-center gap-3.5 px-4 py-2.5 text-start';
   const press = cn(look, 'transition-colors hover:bg-foreground/[0.03] active:bg-foreground/[0.07]');
 
   if (to) return <Link to={to} className={press}>{body}</Link>;

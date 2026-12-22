@@ -1,12 +1,12 @@
-import { CircleHelp, Ellipsis, Gauge, Plus } from 'lucide-react';
+import { CircleHelp, Gauge, Plus, Settings2 } from 'lucide-react';
 
-/** The app's main places. Wide screens list help and settings on their own, phones keep them under "More". */
-export const SECTIONS = {
-  buy: { to: '/', icon: Plus, fa: 'خرید', en: 'Buy', under: [] },
-  services: { to: '/renewal', icon: Gauge, fa: 'سرویس‌ها', en: 'Services', under: ['/shop/order', '/service'] },
-  help: { to: '/help', icon: CircleHelp, fa: 'راهنما', en: 'Help', under: [] },
-  more: { to: '/settings', icon: Ellipsis, fa: 'بیشتر', en: 'More', under: ['/help', '/install'] },
-};
+/** The app's four places, in the bar at the bottom on phones and in the middle of the top on wide screens. */
+export const SECTIONS = [
+  { to: '/', icon: Plus, fa: 'خرید', en: 'Buy', under: [] },
+  { to: '/renewal', icon: Gauge, fa: 'سرویس‌ها', en: 'Services', under: ['/shop/order', '/service'] },
+  { to: '/help', icon: CircleHelp, fa: 'راهنما', en: 'Help', under: [] },
+  { to: '/settings', icon: Settings2, fa: 'تنظیمات', en: 'Settings', under: ['/install'] },
+];
 
-export const isAt = (pathname: string, { to, under }: { to: string; under: string[] }) =>
-  pathname === to || under.some((path) => pathname.startsWith(path));
+export const currentSection = (pathname: string) =>
+  SECTIONS.findIndex(({ to, under }) => pathname === to || under.some((path) => pathname.startsWith(path)));

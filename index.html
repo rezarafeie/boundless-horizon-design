@@ -8,7 +8,7 @@
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#fcfcfd" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -23,7 +23,7 @@
         var theme = localStorage.getItem('theme');
         if (theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches)) {
           document.documentElement.classList.add('dark');
-          document.querySelector('meta[name=theme-color]').content = '#1f1f1f';
+          document.querySelector('meta[name=theme-color]').content = '#0f111a';
         }
         if (localStorage.getItem('language') === 'en') { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
       } catch (e) { /* Storage is off: the defaults are fine. */ }

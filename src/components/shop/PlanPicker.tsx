@@ -1,30 +1,42 @@
 import { useEffect, useRef } from 'react';
+import { Bowl } from '@/components/brand/Bowl';
+import { useCounted } from '@/hooks/use-counted';
 import type { ShopProduct } from '@/services/shopApi';
 import { cn } from '@/lib/utils';
 import { useShopText } from './shopText';
-
-/** The plan as a number: how much, for how long, for what price. */
-export const PlanNumber = ({ product }: { product: ShopProduct }) => {
-  const text = useShopText();
-  return (
-    <div key={product.code} className="number-in text-center" aria-live="polite">
-      <p className="flex items-baseline justify-center gap-2.5">
-        <span className="big-number">{product.volumeGb ? text.number(product.volumeGb, 1) : text.t('نامحدود', 'Unlimited')}</span>
-        {product.volumeGb > 0 && <span className="text-xl text-muted-foreground">{text.gigabytes}</span>}
-      </p>
-      <p className="mt-3 text-lg">
-        {text.price(product.priceToman)}
-        <span className="text-muted-foreground"> · {text.days(product.days)}</span>
-      </p>
-    </div>
-  );
-};
 
 interface Props {
   products: ShopProduct[];
   selected: ShopProduct;
   onSelect: (code: string) => void;
 }
+
+// The first plan already shows some level, and the last one fills the bowl.
+const FIRST = 0.12;
+const LAST = 0.97;
+
+/** The plans on a dial: how much, for how long, for what price. */
+export const PlanDial = ({ products, selected, onSelect }: Props) => {
+  const text = useShopText();
+  const volume = useCounted(selected.volumeGb);
+  const price = useCounted(selected.priceToman);
+  const stops = products.map((_, index) => (products.length === 1 ? LAST : FIRST + ((LAST - FIRST) * index) / (products.length - 1)));
+
+  return (
+    <div className="w-full">
+      <Bowl value={stops[products.indexOf(selected)]} stops={stops} onPick={(index) => onSelect(products[index].code)}>
+        <span className={selected.volumeGb ? 'big-number' : 'text-[15cqw] font-semibold leading-none'}>
+          {selected.volumeGb ? text.number(volume, Number.isInteger(selected.volumeGb) ? 0 : 1) : text.t('نامحدود', 'Unlimited')}
+        </span>
+        {selected.volumeGb > 0 && <span className="mt-1 text-muted-foreground">{text.gigabytes}</span>}
+      </Bowl>
+      <p className="mt-4 text-center">
+        <span className="block text-2xl font-bold">{text.price(Math.round(price))}</span>
+        <span className="text-muted-foreground">{text.days(selected.days)}</span>
+      </p>
+    </div>
+  );
+};
 
 export const PlanChips = ({ products, selected, onSelect }: Props) => {
   const { t, number, days, planName } = useShopText();
@@ -44,7 +56,7 @@ export const PlanChips = ({ products, selected, onSelect }: Props) => {
   };
 
   return (
-    <div ref={row} role="group" aria-label={t('حجم به گیگابایت', 'Data in GB')} className="no-scrollbar flex gap-1 overflow-x-auto">
+    <div ref={row} role="group" aria-label={t('حجم به گیگابایت', 'Data in GB')} className="no-scrollbar flex gap-1 overflow-x-auto rounded-full bg-foreground/[0.05] p-1">
       {products.map((product) => (
         <button
           key={product.code}
@@ -52,8 +64,8 @@ export const PlanChips = ({ products, selected, onSelect }: Props) => {
           aria-pressed={product === selected}
           onClick={() => onSelect(product.code)}
           className={cn(
-            'h-12 min-w-fit flex-1 whitespace-nowrap rounded-full px-4 transition-colors duration-150',
-            product === selected ? 'bg-foreground/[0.08] font-semibold' : 'text-muted-foreground hover:bg-foreground/[0.04]',
+            'h-11 min-w-fit flex-1 whitespace-nowrap rounded-full px-4 transition-[color,background-color,box-shadow] duration-200',
+            product === selected ? 'bg-popover font-bold text-brand shadow-sm' : 'text-muted-foreground hover:text-foreground',
           )}
         >
           <bdi>{label(product)}</bdi>

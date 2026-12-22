@@ -24,21 +24,21 @@ export const Page = ({ title, back, children }: Props) => {
     <div className={back ? 'page-push' : 'page-enter'}>
       <header
         className={cn(
-          'sticky top-0 z-30 border-b bg-background pt-[env(safe-area-inset-top)] transition-colors lg:static lg:border-0 lg:pt-12',
+          'sticky top-0 z-30 border-b bg-background pt-[env(safe-area-inset-top)] transition-colors lg:static lg:border-0 lg:bg-transparent lg:pt-6',
           !scrolled && 'border-transparent',
         )}
       >
-        <div className="mx-auto grid h-14 max-w-2xl grid-cols-[3rem_1fr_3rem] items-center px-1 lg:flex lg:gap-1 lg:px-6">
+        <div className="mx-auto grid h-14 max-w-2xl grid-cols-[3rem_1fr_3rem] items-center px-1 lg:px-6">
           {back ? (
             <Link
               to={back}
               aria-label={t('بازگشت', 'Back')}
-              className="flex h-12 w-12 items-center justify-center rounded-full transition-colors hover:bg-muted active:bg-muted lg:-ms-3 lg:h-10 lg:w-10"
+              className="flex h-12 w-12 items-center justify-center rounded-full transition-colors hover:bg-muted active:bg-muted"
             >
               <Back className="h-5 w-5" />
             </Link>
-          ) : <span className="lg:hidden" />}
-          <h1 className="truncate text-center font-semibold lg:text-2xl">{title}</h1>
+          ) : <span />}
+          <h1 className="truncate text-center font-bold lg:text-3xl lg:leading-snug">{title}</h1>
         </div>
       </header>
       <div className="mx-auto max-w-2xl space-y-8 px-4 pb-10 pt-3 lg:px-6 lg:pt-6">{children}</div>

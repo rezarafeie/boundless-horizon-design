@@ -5,7 +5,7 @@ import { Row } from '@/components/app/List';
 import { Sheet } from '@/components/app/Sheet';
 import { Button } from '@/components/ui/button';
 import { savedOrders, shopApi } from '@/services/shopApi';
-import { middlePlan, PlanChips, PlanNumber } from './PlanPicker';
+import { middlePlan, PlanChips, PlanDial } from './PlanPicker';
 import { useShopText } from './shopText';
 
 type Target = { orderToken: string } | { session: string; invoiceId: string };
@@ -32,14 +32,14 @@ const RenewPanel = ({ target, locationCode, serviceName }: Props) => {
   const failure = catalog.error ?? renew.error;
 
   return (
-    <div className="space-y-6">
-      {catalog.isLoading && <div role="status" aria-label={text.t('در حال دریافت پلن‌ها…', 'Loading plans…')} className="skeleton h-48" />}
+    <div className="space-y-6 overflow-x-clip">
+      {catalog.isLoading && <div role="status" aria-label={text.t('در حال دریافت پلن‌ها…', 'Loading plans…')} className="skeleton h-72" />}
       {catalog.data && !product && (
         <p>{text.t('الان پلنی برای تمدید نیست. به پشتیبانی پیام دهید.', 'No plans to renew with right now. Please contact support.')}</p>
       )}
       {product && (
         <>
-          <PlanNumber product={product} />
+          <PlanDial products={products} selected={product} onSelect={setProductCode} />
           <PlanChips products={products} selected={product} onSelect={setProductCode} />
         </>
       )}

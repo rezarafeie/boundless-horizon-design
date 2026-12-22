@@ -58,7 +58,14 @@ export default {
 					DEFAULT: 'hsl(var(--card))',
 					foreground: 'hsl(var(--card-foreground))'
 				},
-				sidebar: 'hsl(var(--sidebar))'
+				spark: 'hsl(var(--spark))'
+			},
+			boxShadow: {
+				float: 'var(--shadow-float)',
+				button: 'var(--shadow-button)'
+			},
+			transitionTimingFunction: {
+				spring: 'var(--ease-spring)'
 			},
 			borderRadius: {
 				lg: 'var(--radius)',

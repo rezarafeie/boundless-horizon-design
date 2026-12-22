@@ -3,7 +3,6 @@ import { List, Row } from '@/components/app/List';
 import { Page } from '@/components/app/Page';
 import { useShopText } from '@/components/shop/shopText';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { useIsDesktop } from '@/hooks/use-desktop';
 import { SUPPORT_URL } from '@/lib/links';
 
 const QUESTIONS: { fa: [string, string]; en: [string, string] }[] = [
@@ -43,10 +42,8 @@ const QUESTIONS: { fa: [string, string]; en: [string, string] }[] = [
 
 const Help = () => {
   const { t } = useShopText();
-  // On phones help is under "More"; wide screens have it in the side panel.
-  const isDesktop = useIsDesktop();
   return (
-    <Page title={t('راهنما', 'Help')} back={isDesktop ? undefined : '/settings'}>
+    <Page title={t('راهنما', 'Help')}>
       <Accordion type="single" collapsible className="overflow-hidden rounded-3xl bg-card">
         {QUESTIONS.map(({ fa, en }) => (
           <AccordionItem key={en[0]} value={en[0]} className="px-4 last:border-0">

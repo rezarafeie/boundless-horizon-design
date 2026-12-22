@@ -1,9 +1,8 @@
 import { useLayoutEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { Sidebar } from './Sidebar';
-import { TabBar } from './TabBar';
+import { NavBar } from './NavBar';
 
-/** Frame of every page: a side panel on wide screens, a tab bar on phones. */
+/** Frame of every page: one floating bar, at the top on wide screens and at the bottom on phones. */
 export const AppShell = () => {
   const { pathname } = useLocation();
   useLayoutEffect(() => {
@@ -12,12 +11,11 @@ export const AppShell = () => {
   }, [pathname]);
 
   return (
-    <div className="flex min-h-[100svh]">
-      <Sidebar />
-      <main key={pathname} className="min-w-0 flex-1 pb-[--tab-bar]">
+    <div className="min-h-[100svh] overflow-x-clip">
+      <main key={pathname} className="pb-[--tab-bar] pt-[--top-bar]">
         <Outlet />
       </main>
-      <TabBar />
+      <NavBar />
     </div>
   );
 };

@@ -19,59 +19,67 @@
 }
 @layer base {
   :root {
-    --brand: 184 88% 27%;
-    --warn: 24 85% 40%;
+    /* Lapis and turquoise, the two blues of Persian tilework. */
+    --brand: 229 76% 47%;
+    --spark: 174 78% 42%;
+    --warn: 22 90% 44%;
 
-    --background: 0 0% 100%;
-    --foreground: 0 0% 9%;
-    --sidebar: 0 0% 97.6%;
-    --card: 0 0% 97%;
-    --card-foreground: 0 0% 9%;
+    --background: 220 33% 99%;
+    --foreground: 229 40% 11%;
+    --card: 226 33% 96%;
+    --card-foreground: 229 40% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 9%;
-    --primary: 0 0% 9%;
+    --popover-foreground: 229 40% 11%;
+    --primary: 229 76% 47%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 94%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 95.5%;
-    --muted-foreground: 0 0% 40%;
-    --accent: 0 0% 95.5%;
-    --accent-foreground: 0 0% 9%;
+    --secondary: 226 30% 93%;
+    --secondary-foreground: 229 40% 11%;
+    --muted: 226 30% 94%;
+    --muted-foreground: 227 12% 42%;
+    --accent: 226 30% 94%;
+    --accent-foreground: 229 40% 11%;
     --destructive: 356 72% 43%;
     --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 91%;
-    --input: 0 0% 82%;
-    --ring: 184 88% 27%;
+    --border: 226 24% 90%;
+    --input: 226 18% 80%;
+    --ring: 229 76% 47%;
     --radius: 1rem;
 
     --tab-bar: 0px;
+    --top-bar: 5.5rem;
+    --shadow-float: 0 0 0 1px hsl(229 40% 20% / 0.05), 0 8px 28px -6px hsl(229 50% 25% / 0.16);
+    --shadow-button: 0 8px 20px -8px hsl(229 76% 40% / 0.55);
     --ease-open: cubic-bezier(0.2, 0.9, 0.2, 1);
+    /* Goes a little past its place and settles. */
+    --ease-spring: linear(0, 0.33 12%, 0.75 25%, 0.98 37%, 1.045 48%, 1.035 60%, 1.005 78%, 1);
   }
 
   .dark {
-    --brand: 175 60% 55%;
-    --warn: 32 92% 64%;
+    --brand: 228 96% 74%;
+    --spark: 172 70% 56%;
+    --warn: 30 94% 63%;
 
-    --background: 0 0% 12.2%;
-    --foreground: 0 0% 95%;
-    --sidebar: 0 0% 9%;
-    --card: 0 0% 16%;
-    --card-foreground: 0 0% 95%;
-    --popover: 0 0% 17%;
-    --popover-foreground: 0 0% 95%;
-    --primary: 0 0% 95%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 22%;
-    --secondary-foreground: 0 0% 95%;
-    --muted: 0 0% 19%;
-    --muted-foreground: 0 0% 68%;
-    --accent: 0 0% 22%;
-    --accent-foreground: 0 0% 95%;
+    --background: 229 26% 8%;
+    --foreground: 226 30% 95%;
+    --card: 229 22% 12.5%;
+    --card-foreground: 226 30% 95%;
+    --popover: 229 21% 15%;
+    --popover-foreground: 226 30% 95%;
+    --primary: 229 78% 58%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 229 18% 20%;
+    --secondary-foreground: 226 30% 95%;
+    --muted: 229 20% 16%;
+    --muted-foreground: 226 14% 68%;
+    --accent: 229 18% 20%;
+    --accent-foreground: 226 30% 95%;
     --destructive: 2 88% 72%;
-    --destructive-foreground: 0 0% 9%;
-    --border: 0 0% 22%;
-    --input: 0 0% 32%;
-    --ring: 175 60% 55%;
+    --destructive-foreground: 229 26% 8%;
+    --border: 229 17% 20%;
+    --input: 229 15% 32%;
+    --ring: 228 96% 74%;
+    --shadow-float: 0 0 0 1px hsl(226 40% 90% / 0.08), 0 10px 30px -6px hsl(229 60% 2% / 0.7);
+    --shadow-button: none;
   }
 
   * {
@@ -100,7 +108,8 @@
 
   @media (max-width: 1023px) {
     :root {
-      --tab-bar: calc(4rem + env(safe-area-inset-bottom));
+      --tab-bar: calc(5.75rem + env(safe-area-inset-bottom));
+      --top-bar: 0px;
     }
 
     /* Controls answer like an app's: no text selection, no callout on long press. */
@@ -112,11 +121,45 @@
 }
 
 @layer components {
+  /* Phones in a browser have little height left, and the button has to stay in view. */
+  .dial {
+    container-type: inline-size;
+    margin-inline: auto;
+    width: 100%;
+    max-width: min(21rem, 45svh);
+  }
+
+  @media (max-height: 700px) {
+    .dial {
+      max-width: 36svh;
+    }
+  }
+
   .big-number {
-    font-size: clamp(4rem, 22vw, 6.5rem);
-    font-weight: 300;
-    line-height: 1.05;
-    letter-spacing: -0.03em;
+    font-size: 26cqw;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .bowl-level {
+    transition: stroke-dashoffset 0.6s var(--ease-spring);
+    animation: bowl-level 1.1s var(--ease-open) backwards;
+  }
+
+  .bowl-dot {
+    transition: transform 0.6s var(--ease-spring);
+    animation: bowl-dot 1.1s var(--ease-open) backwards;
+  }
+
+  .bowl-waves {
+    mask: linear-gradient(black 10%, transparent 62%) no-repeat;
+    animation: bowl-waves 0.9s 0.3s ease-out backwards;
+  }
+
+  /* Waiting: the dot keeps passing through the border. */
+  .mark-moving .mark-dot {
+    animation: mark-dot 1.3s cubic-bezier(0.5, 0, 0.3, 1) infinite;
   }
 
   .skeleton {
@@ -144,14 +187,6 @@
     --from: -28px;
   }
 
-  .number-in {
-    animation: number-in 0.28s var(--ease-open) both;
-  }
-
-  .level {
-    animation: level 0.8s var(--ease-open) both;
-  }
-
   @media (min-width: 1024px) {
     .page-push {
       animation-name: page-enter;
@@ -165,11 +200,20 @@
 @keyframes page-push {
   from { opacity: 0; transform: translateX(var(--from, 28px)); }
 }
-@keyframes number-in {
-  from { opacity: 0; transform: translateY(10px); }
+@keyframes bowl-level {
+  from { stroke-dashoffset: 100; }
 }
-@keyframes level {
-  from { width: 0; }
+@keyframes bowl-dot {
+  from { transform: rotate(-12deg); }
+}
+@keyframes bowl-waves {
+  from { opacity: 0; }
+}
+@keyframes mark-dot {
+  0% { transform: translateY(-46px); opacity: 0; }
+  25% { opacity: 1; }
+  65%, 85% { transform: none; opacity: 1; }
+  100% { transform: translateY(8px); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

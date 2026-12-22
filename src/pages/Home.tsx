@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { Sheet } from '@/components/app/Sheet';
 import { LogoMark } from '@/components/brand/Logo';
 import { Checkout } from '@/components/shop/Checkout';
-import { middlePlan, PlanChips, PlanNumber } from '@/components/shop/PlanPicker';
+import { middlePlan, PlanChips, PlanDial } from '@/components/shop/PlanPicker';
 import { gigabytesLeft } from '@/components/shop/ServiceDetails';
 import { useShopText } from '@/components/shop/shopText';
 import { Button } from '@/components/ui/button';
@@ -29,9 +29,9 @@ const MyService = () => {
   return (
     <Link
       to={`/shop/order/${orders[ready].token}`}
-      className="page-enter mx-auto flex h-10 items-center gap-2 rounded-full border px-4 text-sm transition-colors hover:bg-muted active:bg-muted"
+      className="page-enter mx-auto flex h-10 items-center gap-2 rounded-full bg-popover px-4 text-sm shadow-float transition-transform active:scale-95"
     >
-      <span className="h-2 w-2 rounded-full bg-brand" aria-hidden />
+      <span className="h-2 w-2 rounded-full bg-spark" aria-hidden />
       {left === null
         ? t('سرویس شما', 'Your service')
         : t(`سرویس شما: ${number(left, 1)} گیگابایت مانده`, `Your service: ${number(left, 1)} GB left`)}
@@ -103,20 +103,20 @@ const Home = () => {
   });
 
   return (
-    <div className="page-enter flex min-h-[calc(100svh-var(--tab-bar))] flex-col pt-[env(safe-area-inset-top)]">
-      <div className="flex h-14 shrink-0 items-center gap-2 px-4 lg:px-3">
-        <LogoMark className="h-7 w-7 text-brand lg:hidden" />
+    <div className="page-enter flex min-h-[calc(100svh-var(--tab-bar)-var(--top-bar))] flex-col pt-[env(safe-area-inset-top)]">
+      <div className="flex h-14 shrink-0 items-center gap-2 px-4 lg:h-10 lg:justify-center">
+        <LogoMark className="h-8 w-8 lg:hidden" />
         {locations.length > 1
           ? <LocationMenu locations={locations} value={locationCode} onChange={setLocation} />
-          : <span className="font-semibold lg:hidden">{t('شبکه بدون مرز', 'BNETS')}</span>}
+          : <span className="text-lg font-bold lg:hidden">{t('بدون مرز', 'BNETS')}</span>}
       </div>
       <MyService />
 
-      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col px-3 pb-2 lg:flex-none lg:justify-center lg:gap-10 lg:pb-14 lg:my-auto">
-        <div className="flex flex-1 flex-col items-center justify-center gap-6 py-6 lg:flex-none lg:gap-8">
-          <h1 className="text-center text-xl font-medium lg:text-2xl">{t('چقدر اینترنت می‌خواهید؟', 'How much data do you need?')}</h1>
-          {product && <PlanNumber product={product} />}
-          {catalog.isLoading && <div role="status" aria-label={t('در حال دریافت پلن‌ها…', 'Loading plans…')} className="skeleton h-36 w-56" />}
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 lg:my-auto lg:flex-none lg:gap-6 lg:pb-10">
+        <div className="flex flex-1 flex-col items-center justify-center gap-6 py-4 [@media(max-height:700px)]:gap-3 [@media(max-height:700px)]:py-2 lg:flex-none">
+          <h1 className="text-center text-2xl font-bold [@media(max-height:700px)]:!text-xl lg:text-4xl lg:leading-snug">{t('چقدر اینترنت می‌خواهید؟', 'How much data do you need?')}</h1>
+          {product && <PlanDial products={products} selected={product} onSelect={setProductCode} />}
+          {catalog.isLoading && <div role="status" aria-label={t('در حال دریافت پلن‌ها…', 'Loading plans…')} className="skeleton h-64 w-72" />}
           {catalog.error && (
             <div className="space-y-4 text-center">
               <p role="alert" className="text-muted-foreground">{text.error(catalog.error)}</p>
@@ -130,11 +130,11 @@ const Home = () => {
 
         {(product || catalog.isLoading) && (
           <div className="space-y-3">
-            <div className="space-y-2 rounded-[2rem] border bg-popover p-2 shadow-[0_4px_24px_rgb(0_0_0/0.06)]">
-              {product ? <PlanChips products={products} selected={product} onSelect={setProductCode} /> : <div className="h-12" />}
+            <div className="space-y-3">
+              {product ? <PlanChips products={products} selected={product} onSelect={setProductCode} /> : <div className="h-[3.25rem]" />}
               <Button size="lg" className="w-full" disabled={!product} onClick={() => setCheckoutOpen(true)}>{t('ادامه', 'Continue')}</Button>
             </div>
-            <p className="text-balance px-4 text-center text-xs text-muted-foreground">
+            <p className="text-balance px-4 text-center text-xs text-muted-foreground [@media(max-height:700px)]:hidden">
               {t('لینک اتصال همان لحظه بعد از پرداخت می‌رسد.', 'Your connection link arrives right after you pay.')}
             </p>
           </div>

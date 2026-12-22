@@ -1,23 +1,22 @@
-import { CircleHelp, Download, Languages, MessageCircle, Send, SunMoon } from 'lucide-react';
+import { Download, Languages, MessageCircle, Send, SunMoon } from 'lucide-react';
 import { List, Row } from '@/components/app/List';
 import { Page } from '@/components/app/Page';
 import { Segmented } from '@/components/app/Segmented';
+import { LogoMark } from '@/components/brand/Logo';
 import { useShopText } from '@/components/shop/shopText';
 import { type Language, useLanguage } from '@/contexts/LanguageContext';
 import { type Theme, useTheme } from '@/contexts/ThemeContext';
-import { useIsDesktop } from '@/hooks/use-desktop';
 import { BOT_URL, SUPPORT_URL } from '@/lib/links';
 
 const Settings = () => {
   const { t } = useShopText();
   const { language, setLanguage } = useLanguage();
   const { theme, setTheme } = useTheme();
-  const isDesktop = useIsDesktop();
   const languageLabel = t('زبان', 'Language');
   const themeLabel = t('ظاهر', 'Appearance');
 
   return (
-    <Page title={isDesktop ? t('تنظیمات', 'Settings') : t('بیشتر', 'More')}>
+    <Page title={t('تنظیمات', 'Settings')}>
       <List>
         <Row
           icon={Languages}
@@ -46,11 +45,13 @@ const Settings = () => {
       </List>
       <List>
         <Row icon={Download} label={t('نصب روی گوشی', 'Add to your phone')} to="/install" />
-        <Row icon={CircleHelp} label={t('راهنما', 'Help')} to="/help" />
         <Row icon={MessageCircle} label={t('پیام به پشتیبانی', 'Message support')} href={SUPPORT_URL} />
         <Row icon={Send} label={t('ربات تلگرام', 'Telegram bot')} href={BOT_URL} />
       </List>
-      <p className="text-center text-xs text-muted-foreground">{t('شبکه بدون مرز، سرویسی از گروه رفیعی', 'BNETS, a Rafiei Group service')}</p>
+      <div className="flex flex-col items-center gap-2 pt-2 text-center text-xs text-muted-foreground">
+        <LogoMark className="h-9 w-9" />
+        {t('شبکه بدون مرز، سرویسی از گروه رفیعی', 'BNETS, a Rafiei Group service')}
+      </div>
     </Page>
   );
 };

@@ -4,8 +4,8 @@ import { toast } from 'sonner';
 import { renderSVG } from 'uqr';
 import { List, Row } from '@/components/app/List';
 import { Sheet } from '@/components/app/Sheet';
+import { Bowl } from '@/components/brand/Bowl';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import type { ShopServiceDetail } from '@/services/shopApi';
 import { useShopText } from './shopText';
 import { vpnApps } from './vpnApps';
@@ -80,34 +80,30 @@ const ServiceUsage = ({ live }: { live: Live }) => {
   const daysLeft = live.expiresAt && Math.max(0, Math.ceil((Date.parse(live.expiresAt) - Date.now()) / DAY));
 
   return (
-    <div className="space-y-6 pb-2 pt-6">
-      <div className="text-center">
-        <p className="flex items-baseline justify-center gap-2.5">
-          <span className="big-number">{number(left ?? used, 1)}</span>
-          <span className="text-xl text-muted-foreground">
-            {left === null ? t(`${gigabytes} مصرف`, `${gigabytes} used`) : t(`${gigabytes} مانده`, `${gigabytes} left`)}
-          </span>
-        </p>
-        <p className="mt-3 text-muted-foreground">
-          {status && <span className="text-foreground">{t(...status)} · </span>}
+    <div className="pb-2 pt-6">
+      <Bowl value={level ?? 1} low={level !== null && level < LOW}>
+        <span className="big-number">{number(left ?? used, 1)}</span>
+        <span className="mt-1 text-muted-foreground">
+          {left === null ? t(`${gigabytes} مصرف`, `${gigabytes} used`) : t(`${gigabytes} مانده`, `${gigabytes} left`)}
+        </span>
+      </Bowl>
+      <div className="mt-5 text-center">
+        <p className="text-lg font-bold">
           {live.expiresAt
-            ? t(`${number(Number(daysLeft))} روز مانده، تا ${date(live.expiresAt)}`, `${number(Number(daysLeft))} days left, until ${date(live.expiresAt)}`)
+            ? t(`${number(Number(daysLeft))} روز مانده`, `${number(Number(daysLeft))} days left`)
             : t('بدون تاریخ پایان', 'No end date')}
         </p>
-      </div>
-      {level !== null && (
-        <div className="mx-auto max-w-sm space-y-2">
-          <div className="h-1.5 overflow-hidden rounded-full bg-foreground/[0.08]">
-            <div className={cn('level h-full rounded-full', level < LOW ? 'bg-warn' : 'bg-brand')} style={{ width: `${level * 100}%` }} />
-          </div>
-          <p className="text-center text-sm text-muted-foreground">
-            {t(
-              `${number(used, 1)} از ${number(live.limitBytes! / GB, 1)} ${gigabytes} مصرف شده`,
+        <p className="text-muted-foreground">
+          {[
+            status && t(...status),
+            live.expiresAt && t(`تا ${date(live.expiresAt)}`, `until ${date(live.expiresAt)}`),
+            level !== null && t(
+              `${number(used, 1)} از ${number(live.limitBytes! / GB, 1)} مصرف شده`,
               `${number(used, 1)} of ${number(live.limitBytes! / GB, 1)} ${gigabytes} used`,
-            )}
-          </p>
-        </div>
-      )}
+            ),
+          ].filter(Boolean).join(' · ')}
+        </p>
+      </div>
     </div>
   );
 };

@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,13 +20,6 @@ interface Props {
   onPay: () => void;
 }
 
-const Line = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div className="flex items-baseline justify-between gap-6">
-    <dt className="text-muted-foreground">{label}</dt>
-    <dd className="text-end font-medium">{children}</dd>
-  </div>
-);
-
 /** What is being bought, who buys it, and the pay button. */
 export const Checkout = ({
   product, loggedIn, guestAllowed, useTelegram, contact, paying, error,
@@ -39,12 +31,14 @@ export const Checkout = ({
 
   return (
     <div className="space-y-6">
-      <div className="space-y-3">
-        <dl className="space-y-2">
-          <Line label={t('حجم', 'Data')}>{text.volume(product.volumeGb)}</Line>
-          <Line label={t('زمان', 'Time')}>{text.days(product.days)}</Line>
-          <Line label={t('مبلغ', 'Total')}>{text.price(product.priceToman)}</Line>
-        </dl>
+      <div className="space-y-2 rounded-3xl bg-card p-5">
+        <div className="flex items-end justify-between gap-4">
+          <p>
+            <span className="block text-xl font-bold">{text.volume(product.volumeGb)}</span>
+            <span className="text-muted-foreground">{text.days(product.days)}</span>
+          </p>
+          <p className="text-lg font-bold">{text.price(product.priceToman)}</p>
+        </div>
         {product.note && <p dir="auto" className="text-sm text-muted-foreground">{product.note}</p>}
       </div>
 
