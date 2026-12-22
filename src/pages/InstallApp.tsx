@@ -163,7 +163,7 @@ const InstallApp = () => {
                   }
                 </p>
               </div>
-              <Button onClick={() => navigate('/app')} className="w-full">
+              <Button onClick={() => navigate('/')} className="w-full">
                 {language === 'fa' ? 'ورود به اپ' : 'Open App'}
               </Button>
             </CardContent>
@@ -257,7 +257,7 @@ const InstallApp = () => {
 
         {/* Skip to web version */}
         <div className="text-center">
-          <Button variant="ghost" onClick={() => navigate('/app')}>
+          <Button variant="ghost" onClick={() => navigate('/')}>
             {language === 'fa' ? 'ادامه در مرورگر' : 'Continue in browser'}
             <ChevronRight className="w-4 h-4 ml-1" />
           </Button>

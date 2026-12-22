@@ -25,7 +25,7 @@ export default defineConfig(({ mode }) => ({
         background_color: '#0f172a',
         display: 'standalone',
         orientation: 'portrait-primary',
-        start_url: '/app',
+        start_url: '/',
         scope: '/',
         icons: [
           {
@@ -45,7 +45,7 @@ export default defineConfig(({ mode }) => ({
           {
             name: 'My Subscriptions',
             short_name: 'VPN',
-            url: '/app/subscriptions',
+            url: '/renewal',
             icons: [{ src: '/lovable-uploads/28e6b45e-0a57-479d-8274-b76cf45c566a.png', sizes: '96x96' }]
           },
           {

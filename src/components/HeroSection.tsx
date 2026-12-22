@@ -4,7 +4,6 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Shield, Zap, Globe, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import FreeTrialWrapper from './FreeTrialWrapper';
 
 const HeroSection = () => {
   const { language, t } = useLanguage();
