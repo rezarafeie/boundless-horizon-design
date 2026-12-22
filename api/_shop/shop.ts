@@ -34,6 +34,7 @@ export type ErrorCode =
   | 'not_renewable'
   | 'bot_start_required'
   | 'already_connected'
+  | 'preview_only'
   | 'upstream';
 
 export class ShopError extends Error {

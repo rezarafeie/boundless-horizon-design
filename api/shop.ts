@@ -36,6 +36,19 @@ function createShop(): Shop {
 
 let shop: Shop | null = null;
 
+/** Preview deployments don't get the bot's token, so they show the live site's plans and sell nothing. */
+const isPreview = process.env.VERCEL_ENV === 'preview' && !process.env.MIRZA_API_TOKEN;
+
+async function handlePreview(input: { action?: unknown }): Promise<Response> {
+  if (input.action !== 'catalog') throw new ShopError('preview_only');
+  const live = await fetch(`https://${setting('VERCEL_PROJECT_PRODUCTION_URL')}/api/shop`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'catalog' }),
+  });
+  return reply(await live.json(), live.status);
+}
+
 function reply(body: unknown, status = 200): Response {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 }
@@ -44,6 +57,7 @@ export async function POST(request: Request): Promise<Response> {
   try {
     const input = await request.json().catch(() => null);
     if (!input || typeof input !== 'object') throw new ShopError('bad_request');
+    if (isPreview) return await handlePreview(input);
     shop ??= createShop();
     return reply(await shop.handle(input, request.headers.get('x-real-ip') ?? 'unknown'));
   } catch (error) {
