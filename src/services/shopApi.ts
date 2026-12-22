@@ -62,6 +62,8 @@ export interface ShopOrder {
   reference: string | null;
   orderNumber: string;
   service: ShopServiceDetail | null;
+  /** Null when the service could not be read. */
+  telegram: { connected: boolean; connectUrl: string | null } | null;
 }
 
 export interface StartedPayment {
@@ -123,6 +125,8 @@ export const shopApi = {
   myServices: (session: string) => call<{ services: ShopServiceSummary[] }>('my_services', { session }),
   service: (session: string, invoiceId: string) => call<ShopServiceDetail>('service', { session, invoiceId }),
   order: (orderToken: string) => call<ShopOrder>('order', { orderToken }),
+  connect: (proof: { initData: string } | { orderToken: string; session: string }) =>
+    call<{ serviceName: string }>('connect', proof),
   buy: (order: { productCode: string; locationCode: string; session?: string; contact?: string }) =>
     call<StartedPayment>('buy', order),
   renew: (order: { productCode: string } & ({ orderToken: string } | { session: string; invoiceId: string })) =>

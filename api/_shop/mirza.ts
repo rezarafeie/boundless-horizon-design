@@ -142,6 +142,11 @@ export class MirzaClient {
     return users.find((user) => user.username?.toLowerCase() === username.toLowerCase()) ?? null;
   }
 
+  /** Works only for people who have started the bot or allowed it to write to them. */
+  async addUser(chatId: string): Promise<void> {
+    await this.call('POST', 'users.php', 'user_add', { chat_id: chatId });
+  }
+
   async sendMessage(chatId: string, text: string): Promise<void> {
     await this.call('POST', 'users.php', 'send_message', { chat_id: chatId, text });
   }
@@ -163,7 +168,10 @@ export class MirzaClient {
     return this.call('GET', 'invoice.php', 'invoice', { id_invoice: id });
   }
 
-  /** Creates the VPN account and its invoice. Does not touch the customer's wallet. */
+  /**
+   * Creates the VPN account and its invoice. An account that is already on the VPN panel
+   * is kept as it is and only gets the invoice. Does not touch the customer's wallet.
+   */
   async addInvoice(chatId: string, username: string, productCode: string, panelCode: string): Promise<void> {
     await this.call('POST', 'invoice.php', 'invoice_add', {
       chat_id: chatId,
@@ -171,6 +179,11 @@ export class MirzaClient {
       code_product: productCode,
       location_code: panelCode,
     });
+  }
+
+  /** Deletes only the bot's record. The VPN account keeps working. */
+  async forgetInvoice(id: string): Promise<void> {
+    await this.call('POST', 'invoice.php', 'remove_service', { id_invoice: id, type: 'three' });
   }
 
   /** Not idempotent: calling it twice extends the service twice. */

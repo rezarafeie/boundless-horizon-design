@@ -18,6 +18,8 @@ export interface Order {
   panel_name: string;
   service_username: string;
   invoice_id: string | null;
+  /** The Telegram account the service is being moved to, until that is finished. */
+  move_to?: string | null;
   authority: string;
   ref_id: string | null;
   last_error: string | null;

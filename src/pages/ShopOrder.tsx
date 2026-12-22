@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { ConnectTelegram } from '@/components/shop/ConnectTelegram';
 import { RenewPanel } from '@/components/shop/RenewPanel';
 import { CopyField, ServiceDetails } from '@/components/shop/ServiceDetails';
 import { ShopLayout, SUPPORT_URL } from '@/components/shop/ShopLayout';
@@ -31,6 +32,15 @@ const ShopOrder = () => {
     retry: (count, failure) => !(failure instanceof ShopApiError && failure.message === 'not_found') && count < 3,
     refetchInterval: (query) => (query.state.data && IN_PROGRESS.includes(query.state.data.status) ? 5000 : false),
   });
+
+  // The customer connects in the Telegram app and then comes back here.
+  const canConnect = order?.telegram?.connected === false;
+  useEffect(() => {
+    if (!canConnect) return;
+    const check = () => { if (document.visibilityState === 'visible') refetch(); };
+    document.addEventListener('visibilitychange', check);
+    return () => document.removeEventListener('visibilitychange', check);
+  }, [canConnect, refetch]);
 
   const title = !order
     ? t('سفارش', 'Order')
@@ -90,6 +100,16 @@ const ShopOrder = () => {
                 </p>
               )}
             </section>
+          )}
+          {canConnect && (
+            <ConnectTelegram orderToken={token} connectUrl={order.telegram!.connectUrl} onConnected={() => refetch()} />
+          )}
+          {order.telegram?.connected && (
+            <p className="text-sm text-muted-foreground">
+              {t('این سرویس به تلگرام وصل است. هشدارها و مدیریت آن در ', 'This service is connected to Telegram. Its alerts and management are in ')}
+              <a href="https://t.me/getbnbot" target="_blank" rel="noreferrer" className="text-primary underline">{t('ربات', 'the bot')}</a>
+              {t(' است.', '.')}
+            </p>
           )}
 
           <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">

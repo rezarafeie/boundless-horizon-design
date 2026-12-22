@@ -3,6 +3,7 @@ import { type MirzaClient, type MirzaInvoice, MirzaRejected } from './mirza.js';
 import { RateLimiter } from './rate-limiter.js';
 import { readSession, signSession, tag } from './session.js';
 import type { Order, Store } from './store.js';
+import { readInitData } from './telegram.js';
 import type { ZarinpalClient } from './zarinpal.js';
 
 const MINUTE = 60_000;
@@ -16,6 +17,8 @@ const SESSION_LIFETIME = 30 * 24 * 60 * MINUTE;
 /** After this long, a request that was creating a service is taken for dead. */
 const FULFILMENT_TIMEOUT = 3 * MINUTE;
 const MAX_FULFILMENT_ATTEMPTS = 5;
+/** After this long, a request that was moving a service to another account is taken for dead. */
+const MOVE_TIMEOUT = MINUTE;
 const RENEWABLE = ['active', 'end_of_time', 'end_of_volume', 'sendedwarn', 'send_on_hold'];
 
 export type ErrorCode =
@@ -28,6 +31,8 @@ export type ErrorCode =
   | 'telegram_required'
   | 'not_available'
   | 'not_renewable'
+  | 'bot_start_required'
+  | 'already_connected'
   | 'upstream';
 
 export class ShopError extends Error {
@@ -42,6 +47,8 @@ export interface ShopConfig {
   guestChatId: string | null;
   /** Telegram id that is told about sales and problems. */
   adminChatId: string | null;
+  /** The Mini App that connects a service to the Telegram account that opens it. */
+  miniApp: { botId: string; url: string; publicKey?: string } | null;
   /** Signs customer sessions. */
   secret: string;
 }
@@ -138,6 +145,8 @@ export class Shop {
         return await this.buy(input, ip);
       case 'renew':
         return await this.renew(input, ip);
+      case 'connect':
+        return await this.connect(input);
       case 'order':
         return await this.orderStatus(text(input, 'orderToken'));
       default:
@@ -262,19 +271,22 @@ export class Shop {
 
   private async renew(input: Input, ip: string) {
     let chatId: string;
-    let invoiceId: string;
+    let invoice: MirzaInvoice;
     let linked = true;
     let contact: string | null = null;
     if (input.orderToken) {
       // Whoever holds the private order link may renew the service it created.
       const previous = await this.findOrder(text(input, 'orderToken'));
-      if (previous.status !== 'done' || !previous.invoice_id) throw new ShopError('not_renewable');
-      ({ chat_id: chatId, invoice_id: invoiceId, linked_telegram: linked, contact } = previous as Order & { invoice_id: string });
+      const current = previous.status === 'done' ? await this.invoiceOf(previous) : null;
+      if (!current) throw new ShopError('not_renewable');
+      invoice = current;
+      chatId = String(invoice.id_user);
+      linked = chatId !== this.config.guestChatId;
+      contact = previous.contact;
     } else {
       chatId = this.chatIdOf(input);
-      invoiceId = text(input, 'invoiceId');
+      invoice = await this.ownInvoice(chatId, text(input, 'invoiceId'));
     }
-    const invoice = await this.ownInvoice(chatId, invoiceId);
     const panel = renewalLocation(invoice, (await this.catalog.get()).locations);
     if (!panel) throw new ShopError('not_renewable');
     const { product, location } = await this.choose(input, panel.code);
@@ -342,9 +354,18 @@ export class Shop {
     if (order.status === 'paid') order = await this.fulfil(order, orderToken);
 
     let service = null;
-    if (order.status === 'done' && order.invoice_id) {
+    let telegram = null;
+    if (order.status === 'done') {
       try {
-        service = serviceView(await this.mirza.invoice(order.invoice_id), (await this.catalog.get()).locations);
+        if (order.move_to && Date.now() - order.updated_at > MOVE_TIMEOUT) order = await this.moveService(order, order.move_to);
+        const invoice = await this.invoiceOf(order);
+        if (invoice) {
+          service = serviceView(invoice, (await this.catalog.get()).locations);
+          telegram = {
+            connected: String(invoice.id_user) !== this.config.guestChatId,
+            connectUrl: this.config.miniApp && `${this.config.miniApp.url}?startapp=${orderToken}`,
+          };
+        }
       } catch (error) {
         console.error('order view:', (error as Error).message);
       }
@@ -360,6 +381,7 @@ export class Shop {
       reference: order.ref_id,
       orderNumber: order.id.slice(0, 8),
       service,
+      telegram,
     };
   }
 
@@ -421,8 +443,96 @@ export class Shop {
   }
 
   private async extendService(order: Order): Promise<string> {
-    await this.mirza.extendInvoice(order.invoice_id!, order.volume_gb, order.days);
-    return order.invoice_id!;
+    const invoice = await this.invoiceOf(order);
+    if (!invoice) throw new Error('service not found');
+    await this.mirza.extendInvoice(invoice.id_invoice, order.volume_gb, order.days);
+    return invoice.id_invoice;
+  }
+
+  /** The order's service. Moving it to another Telegram account gives it a new invoice. */
+  private async invoiceOf(order: Order): Promise<MirzaInvoice | null> {
+    try {
+      if (order.invoice_id) return await this.mirza.invoice(order.invoice_id);
+    } catch (error) {
+      if (!(error instanceof MirzaRejected)) throw error;
+    }
+    const row = await this.mirza.invoiceByServiceUsername(order.service_username);
+    return row && await this.mirza.invoice(row.id);
+  }
+
+  // ---- Connecting a service bought without Telegram to the customer's account ----
+
+  /** Takes either what Telegram gave the Mini App, or an order link and a login. */
+  private async connect(input: Input) {
+    let orderToken: string;
+    let chatId: string;
+    if (input.initData) {
+      const { miniApp } = this.config;
+      const launch = miniApp && readInitData(text(input, 'initData', 8192), miniApp.botId, miniApp.publicKey);
+      if (!launch) throw new ShopError('login_failed');
+      orderToken = launch.startParam;
+      chatId = launch.userId;
+    } else {
+      orderToken = text(input, 'orderToken');
+      chatId = this.chatIdOf(input);
+    }
+    const order = await this.findOrder(orderToken);
+    if (order.status !== 'done') throw new ShopError('not_found', 404);
+
+    if (!await this.mirza.userById(chatId)) {
+      try {
+        await this.mirza.addUser(chatId);
+      } catch (error) {
+        if (error instanceof MirzaRejected) throw new ShopError('bot_start_required');
+        throw error;
+      }
+    }
+    if (order.move_to && Date.now() - order.updated_at < MOVE_TIMEOUT) throw new ShopError('upstream', 503);
+    const before = order.invoice_id;
+    const moved = await this.moveService(order, order.move_to ?? chatId);
+    if (moved.chat_id !== chatId) throw new ShopError('already_connected');
+    if (moved.invoice_id !== before) {
+      await this.tell(
+        chatId,
+        `✅ سرویس ${moved.service_username} به حساب شما وصل شد.\nاز این به بعد هشدارهای پایان حجم و زمان همین‌جا می‌آید و می‌توانید سرویس را از بخش سرویس‌های من در ربات مدیریت کنید.`,
+      );
+    }
+    return { serviceName: moved.service_username };
+  }
+
+  /**
+   * The bot's API can't change who owns a service. So the bot forgets the service and is
+   * told to add it again for the new owner, which keeps the VPN account and its usage.
+   * `move_to` stays on the order in between, so that a later request can finish the job.
+   */
+  private async moveService(order: Order, chatId: string): Promise<Order> {
+    const row = await this.mirza.invoiceByServiceUsername(order.service_username);
+    const owner = row && String(row.id_user);
+    if (row && owner !== this.config.guestChatId) {
+      return await this.change(order, { chat_id: owner!, linked_telegram: true, invoice_id: row.id, move_to: null });
+    }
+    if (!row && !order.move_to) throw new ShopError('not_found', 404);
+    if (row) {
+      // Adding a service that is gone from the panel would create a fresh one for free.
+      const { user_data: data } = await this.mirza.invoice(row.id);
+      if (!data?.status || data.status === 'Unsuccessful') throw new ShopError('upstream', 503);
+      if (!(await this.mirza.products()).some((product) => product.code_product === order.product_code)) {
+        throw new Error(`product ${order.product_code} is gone, so ${order.service_username} can't be moved`);
+      }
+    }
+    const claimed = await this.store.changeOrder(order, { move_to: chatId });
+    if (!claimed) throw new ShopError('upstream', 503);
+    let moved;
+    try {
+      if (row) await this.mirza.forgetInvoice(row.id);
+      moved = await this.createService({ ...claimed, chat_id: chatId });
+    } catch (error) {
+      await this.tellAdminText(
+        `⚠️ انتقال سرویس به تلگرام مشتری نیمه‌کاره ماند. با باز شدن دوباره‌ی صفحه‌ی سفارش ادامه پیدا می‌کند.\nسرویس: ${claimed.service_username}\nآیدی تلگرام: ${chatId}\nخطا: ${(error as Error).message}`,
+      );
+      throw error;
+    }
+    return await this.change(claimed, { chat_id: chatId, linked_telegram: true, invoice_id: moved, move_to: null });
   }
 
   /** Applies a change; if someone else was faster, returns what they made of the order. */
@@ -435,12 +545,10 @@ export class Shop {
   }
 
   private async tellAdmin(order: Order, orderToken: string) {
-    if (!this.config.adminChatId) return;
     const title = order.status === 'done'
       ? (order.kind === 'new' ? '🛒 فروش از سایت' : '🔄 تمدید از سایت')
       : '⚠️ پول این سفارش سایت پرداخت شده ولی سرویس تحویل نشده است';
-    await this.tell(
-      this.config.adminChatId,
+    await this.tellAdminText(
       [
         title,
         `سفارش: ${order.id.slice(0, 8)}`,
@@ -454,10 +562,15 @@ export class Shop {
           ? `آیدی تلگرام: ${order.chat_id}`
           : `صفحه سفارش مشتری: ${this.config.siteUrl}/shop/order/${orderToken}`,
         order.status === 'done' ? '' : `خطا: ${order.last_error}`,
-      ].filter(Boolean).join('\n')
-        // The bot sends messages as HTML, and Telegram drops one with a stray "<".
-        .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'),
+      ].filter(Boolean).join('\n'),
     );
+  }
+
+  private async tellAdminText(message: string) {
+    if (!this.config.adminChatId) return;
+    // The bot sends messages as HTML, and Telegram drops one with a stray "<".
+    const escaped = message.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    await this.tell(this.config.adminChatId, escaped);
   }
 
   /** Messages are a courtesy: a failed one must not fail the order. */

@@ -9,6 +9,7 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import Index from "./pages/Index";
 import Shop from "./pages/Shop";
 import ShopOrder from "./pages/ShopOrder";
+import TelegramConnect from "./pages/TelegramConnect";
 import ShopServices from "./pages/ShopServices";
 import NotFound from "./pages/NotFound";
 import InstallApp from "./pages/InstallApp";
@@ -28,6 +29,7 @@ const App = () => (
               <Route path="/subscription" element={<Shop />} />
               <Route path="/renewal" element={<ShopServices />} />
               <Route path="/shop/order/:token" element={<ShopOrder />} />
+              <Route path="/telegram" element={<TelegramConnect />} />
               {/* Kept for people who installed the site as an app */}
               <Route path="/app" element={<Navigate to="/" replace />} />
               <Route path="/app/subscriptions" element={<Navigate to="/renewal" replace />} />

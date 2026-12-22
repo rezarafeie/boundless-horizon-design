@@ -9,6 +9,9 @@ const ERRORS: Record<string, [fa: string, en: string]> = {
   telegram_required: ['برای خرید، اول با تلگرام وارد شوید.', 'Log in with Telegram to buy.'],
   not_available: ['این پلن دیگر در دسترس نیست. صفحه را تازه کنید.', 'This plan is no longer available. Refresh the page.'],
   not_renewable: ['این سرویس از سایت قابل تمدید نیست. به پشتیبانی پیام دهید.', 'This service can’t be renewed here. Please contact support.'],
+  bot_start_required: ['اول ربات را باز کنید و استارت بزنید، بعد دوباره امتحان کنید.', 'First open the bot and press Start, then try again.'],
+  already_connected: ['این سرویس قبلاً به یک حساب تلگرام دیگر وصل شده است.', 'This service is already connected to another Telegram account.'],
+  not_in_telegram: ['این صفحه را از دکمه‌ی «اتصال به تلگرام» در صفحه‌ی سفارش باز کنید.', 'Open this page with the “Connect Telegram” button on your order page.'],
   not_found: ['پیدا نشد. لینک را بررسی کنید.', 'Not found. Check the link.'],
   bad_request: ['اطلاعات وارد شده درست نیست.', 'The details entered are not valid.'],
 };
